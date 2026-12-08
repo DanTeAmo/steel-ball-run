@@ -1,0 +1,88 @@
+[
+  {
+    "id": "spin", "slug": "spin", "name": "The Spin and the Steel Balls", "kind": "technique",
+    "ownerIds": ["gyro-zeppeli", "johnny-joestar"], "chapter": 1,
+    "description": [
+      { "text": "The Zeppeli family's technique of rotation. Spinning Steel Balls are thrown and return to the hand, and the rotation they carry can be passed into a body to move its muscles.", "chapter": 1, "sourceIds": ["jw-spin", "jw-gyro"] },
+      { "text": "Johnny begins practising the Spin with his own nails.", "chapter": 15, "sourceIds": ["jw-spin"] },
+      { "text": "The family combines the Spin with anatomy for both medicine and execution — the Zeppelis' secret role for some 350 years.", "chapter": 45, "sourceIds": ["jw-spin", "jw-gyro"] }
+    ],
+    "stages": [
+      { "name": "Golden Spin", "chapter": 43, "text": "Rotation that follows the Golden Rectangle, a ratio of about 1 : 1.618 found in nature, is far stronger than an ordinary throw. Gyro tells Johnny to find it in the landscape; in chapter 54 Gyro uses falling snow crystals for it." },
+      { "name": "Infinite rotation", "chapter": 72, "text": "A rotation powered by the horse itself: its strength travels through the stirrups into the throwing arm. Gyro knows of it but has never seen it performed." }
+    ],
+    "relatedExperimentIds": ["golden-ratio", "rotational-dynamics", "spiral-geometry"],
+    "sourceIds": ["jw-spin", "jw-gyro"]
+  },
+  {
+    "id": "scan", "slug": "scan", "name": "Scan", "kind": "stand",
+    "ownerIds": ["gyro-zeppeli"], "chapter": 30,
+    "description": [
+      { "text": "A temporary Stand granted to Gyro by the Corpse's right eye.", "chapter": 30, "sourceIds": ["jw-gyro", "jw-corpse"] },
+      { "text": "He loses it when he gives the eye to Lucy.", "chapter": 40, "sourceIds": ["jw-gyro", "jw-corpse"] }
+    ],
+    "stages": [],
+    "relatedExperimentIds": [],
+    "sourceIds": ["jw-gyro", "jw-corpse"]
+  },
+  {
+    "id": "ball-breaker", "slug": "ball-breaker", "name": "Ball Breaker", "kind": "other",
+    "ownerIds": ["gyro-zeppeli"], "chapter": 83,
+    "description": [
+      { "text": "The energy of a Golden Spin thrown with the Golden Rectangles of both horse and rider, taking the form of a Stand. It ages its target rapidly, Stand included, and breaks through Love Train's barrier.", "chapter": 83, "sourceIds": ["jw-ball-breaker", "jw-gyro"] }
+    ],
+    "stages": [],
+    "relatedExperimentIds": ["golden-ratio"],
+    "sourceIds": ["jw-ball-breaker"]
+  },
+  {
+    "id": "tusk", "slug": "tusk", "name": "Tusk", "kind": "stand",
+    "ownerIds": ["johnny-joestar"], "chapter": 19, "namedChapter": 26,
+    "description": [
+      { "text": "Johnny's Stand. It fires his finger- and toenails as spinning bullets; the nails grow back.", "chapter": 19, "sourceIds": ["jw-tusk"] },
+      { "text": "The Stand is first shown and named Tusk in chapter 26. It changes form as Johnny's mastery of the Spin deepens.", "chapter": 26, "sourceIds": ["jw-tusk"] }
+    ],
+    "stages": [
+      { "name": "ACT1", "chapter": 19, "text": "Spinning nail bullets." },
+      { "name": "ACT2", "chapter": 43, "text": "Nails spun along the Golden Rectangle. The rotation continues after impact as a moving hole, which Johnny can also fire through." },
+      { "name": "ACT3", "chapter": 59, "text": "Johnny shoots himself and hides or moves his body through the spinning hole, firing from unexpected angles." },
+      { "name": "ACT4", "chapter": 85, "text": "Infinite rotation drawn from a horse's power. It passes through dimensional barriers and keeps acting on the target." }
+    ],
+    "relatedExperimentIds": ["golden-ratio", "spiral-geometry"],
+    "sourceIds": ["jw-tusk", "jw-spin"]
+  },
+  {
+    "id": "scary-monsters", "slug": "scary-monsters", "name": "Scary Monsters", "kind": "stand",
+    "ownerIds": ["diego-brando"], "chapter": 28, "namedChapter": 31,
+    "description": [
+      { "text": "Turns living things, the user included, into dinosaurs. A bite or scratch from one spreads the transformation.", "chapter": 30, "sourceIds": ["jw-scary-monsters", "ja-wiki-sbr"] },
+      { "text": "It began as Dr. Ferdinand's ability; Diego keeps it as his own after taking a part of the Corpse.", "chapter": 31, "sourceIds": ["jw-scary-monsters", "jw-diego"] }
+    ],
+    "stages": [],
+    "relatedExperimentIds": [],
+    "sourceIds": ["jw-scary-monsters", "jw-diego"]
+  },
+  {
+    "id": "d4c", "slug": "d4c", "name": "Dirty Deeds Done Dirt Cheap", "kind": "stand",
+    "ownerIds": ["funny-valentine"], "chapter": 61, "namedChapter": 62,
+    "description": [
+      { "text": "Carries its user, or others, into parallel worlds when they are pressed between two objects. A person who meets their own counterpart crumbles to nothing, but Valentine himself is exempt. He can bring other Valentines across and pass the Stand to them.", "chapter": 61, "sourceIds": ["jw-d4c", "jw-valentine"] },
+      { "text": "The abbreviation \"D4C\" is first used in chapter 69.", "chapter": 69, "sourceIds": ["jw-d4c"] }
+    ],
+    "stages": [
+      { "name": "Love Train", "chapter": 77, "text": "Powered by the completed Corpse, a wall of light sends any misfortune aimed at Valentine somewhere else in the world. Named in chapter 78." }
+    ],
+    "relatedExperimentIds": [],
+    "sourceIds": ["jw-d4c", "jw-valentine"]
+  },
+  {
+    "id": "ticket-to-ride", "slug": "ticket-to-ride", "name": "Ticket to Ride", "kind": "stand",
+    "ownerIds": ["lucy-steel"], "chapter": 71,
+    "description": [
+      { "text": "Lucy gains it when the Corpse's head lodges inside her. Her tears fall as blades, and a 'divine protection' sets off chains of coincidence against those who attack her.", "chapter": 71, "sourceIds": ["jw-ttr", "jw-lucy", "ja-wiki-sbr"] }
+    ],
+    "stages": [],
+    "relatedExperimentIds": [],
+    "sourceIds": ["jw-ttr", "jw-lucy"]
+  }
+]

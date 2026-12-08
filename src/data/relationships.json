@@ -1,0 +1,68 @@
+[
+  {
+    "id": "rel-johnny-gyro", "source": "johnny-joestar", "target": "gyro-zeppeli", "type": "partnership",
+    "label": "Teacher and partner",
+    "description": "Gyro becomes Johnny's teacher in the Spin and, after the first stage, his partner on the road.",
+    "chapter": 12, "sourceIds": ["jw-gyro", "en-wiki-sbr"]
+  },
+  {
+    "id": "rel-johnny-diego", "source": "johnny-joestar", "target": "diego-brando", "type": "rivalry",
+    "label": "Rival jockeys",
+    "description": "Rival riders competing for stage wins, and later for the Corpse parts.",
+    "chapter": 20, "sourceIds": ["jw-diego", "en-wiki-sbr"]
+  },
+  {
+    "id": "rel-gyro-diego", "source": "gyro-zeppeli", "target": "diego-brando", "type": "rivalry",
+    "label": "Rivals",
+    "description": "Rivals in the race. In the storm of chapters 38–39, Gyro's Steel Ball strikes Diego and injures Silver Bullet.",
+    "chapter": 39, "sourceIds": ["jw-diego"]
+  },
+  {
+    "id": "rel-diego-valentine-deal", "source": "diego-brando", "target": "funny-valentine", "type": "alliance",
+    "label": "A bargain",
+    "description": "Diego makes a deal with Valentine, reportedly for the mayorship of Manhattan.",
+    "chapter": 40, "sourceIds": ["jw-diego"]
+  },
+  {
+    "id": "rel-diego-valentine-conflict", "source": "diego-brando", "target": "funny-valentine", "type": "conflict",
+    "label": "Assassination attempt",
+    "description": "Diego infiltrates Independence Hall to kill the President; their struggle ends with Diego's death in chapter 76.",
+    "chapter": 64, "sourceIds": ["jw-diego"]
+  },
+  {
+    "id": "rel-lucy-johnny", "source": "lucy-steel", "target": "johnny-joestar", "type": "alliance",
+    "label": "Allies",
+    "description": "Lucy asks Johnny and Gyro to help save Steven Steel.",
+    "chapter": 39, "sourceIds": ["jw-lucy"]
+  },
+  {
+    "id": "rel-lucy-gyro", "source": "lucy-steel", "target": "gyro-zeppeli", "type": "alliance",
+    "label": "Allies",
+    "description": "Gyro gives Lucy the Corpse's right eye for a plan to take the heart from the President.",
+    "chapter": 40, "sourceIds": ["jw-lucy", "jw-gyro"]
+  },
+  {
+    "id": "rel-lucy-valentine", "source": "lucy-steel", "target": "funny-valentine", "type": "conflict",
+    "label": "Infiltration",
+    "description": "Lucy infiltrates the President's compound and escapes with Corpse parts. Later he uses her, as the Corpse's host, to power Love Train.",
+    "chapter": 50, "sourceIds": ["jw-lucy", "jw-valentine"]
+  },
+  {
+    "id": "rel-gyro-valentine", "source": "gyro-zeppeli", "target": "funny-valentine", "type": "conflict",
+    "label": "Enemies",
+    "description": "Enemies over the Corpse. Valentine kills Gyro in chapter 84.",
+    "chapter": 84, "sourceIds": ["jw-gyro", "en-wiki-sbr"]
+  },
+  {
+    "id": "rel-johnny-valentine", "source": "johnny-joestar", "target": "funny-valentine", "type": "conflict",
+    "label": "Final opponents",
+    "description": "The last duel of the story's climax. Johnny kills Valentine with Tusk ACT4.",
+    "chapter": 89, "sourceIds": ["jw-valentine", "jw-johnny", "en-wiki-sbr"]
+  },
+  {
+    "id": "rel-lucy-diego", "source": "lucy-steel", "target": "diego-brando", "type": "conflict",
+    "label": "Beneath Trinity Church",
+    "description": "Lucy kills the Diego of a parallel world, using the head of the original Diego.",
+    "chapter": 95, "sourceIds": ["jw-lucy", "jw-corpse"]
+  }
+]

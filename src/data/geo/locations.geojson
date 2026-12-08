@@ -1,0 +1,147 @@
+{
+  "type": "FeatureCollection",
+  "name": "sbr-locations",
+  "_comment": "Real-world coordinates of places the manga names. 'chapter' = chapter from which the place is shown on the map (spoiler gate). Places the manga names but that cannot be tied to a real site (Santa Maria Novella Church, the Green Tomb, Sugar Mountain) are deliberately absent. See SOURCES.md.",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-117.1625, 32.715] },
+      "properties": {
+        "id": "san-diego", "slug": "san-diego", "name": "San Diego Beach", "modernName": "San Diego, California",
+        "precision": "approximate", "chapter": 1,
+        "note": "Start of the race. The point is the city's coordinate; the manga does not identify the exact beach.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-san-diego"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-110.1, 36.983] },
+      "properties": {
+        "id": "monument-valley", "slug": "monument-valley", "name": "Monument Valley", "modernName": "Monument Valley, Arizona–Utah",
+        "precision": "approximate", "chapter": 13,
+        "note": "Goal of the 2nd stage. Monument Valley is a region; the point is its reference coordinate.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-monument-valley"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-105.23917, 38.42833] },
+      "properties": {
+        "id": "canon-city", "slug": "canon-city", "name": "Cañon City", "modernName": "Cañon City, Colorado",
+        "precision": "exact", "chapter": 28,
+        "note": "Goal of the 3rd stage, after the crossing of the Rocky Mountains.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-canon-city"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-94.57833, 39.09972] },
+      "properties": {
+        "id": "kansas-city", "slug": "kansas-city", "name": "Kansas City", "modernName": "Kansas City (Missouri shown)",
+        "precision": "approximate", "chapter": 33,
+        "note": "Goal of the 4th stage. The manga gives no state; Kansas City, Missouri is plotted for reference only.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-kansas-city"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-87.62778, 41.88194] },
+      "properties": {
+        "id": "chicago", "slug": "chicago", "name": "Chicago", "modernName": "Chicago, Illinois",
+        "precision": "exact", "chapter": 40,
+        "note": "Goal of the 5th stage, on the shore of Lake Michigan.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-chicago"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-84.72778, 45.78389] },
+      "properties": {
+        "id": "mackinaw-city", "slug": "mackinaw-city", "name": "Mackinaw City", "modernName": "Mackinaw City, Michigan",
+        "precision": "exact", "chapter": 45,
+        "note": "Goal of the 6th stage.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-mackinaw-city"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-84.75, 45.81389] },
+      "properties": {
+        "id": "mackinac-straits", "slug": "straits-of-mackinac", "name": "Straits of Mackinac", "modernName": "Straits of Mackinac, Michigan",
+        "precision": "approximate", "chapter": 52,
+        "note": "The frozen crossing between Lake Michigan and Lake Huron at the end of the 6th stage. Point is the straits' reference coordinate.",
+        "sourceIds": ["jw-corpse", "jw-race", "wp-mackinac"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-77.23222, 39.82833] },
+      "properties": {
+        "id": "gettysburg", "slug": "gettysburg", "name": "Gettysburg", "modernName": "Gettysburg, Pennsylvania",
+        "precision": "approximate", "chapter": 56,
+        "note": "A junkyard near Gettysburg during the 7th stage. The town is plotted; the junkyard itself is not identified.",
+        "sourceIds": ["jw-corpse", "wp-gettysburg"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-75.1787, 39.9637] },
+      "properties": {
+        "id": "philadelphia", "slug": "philadelphia", "name": "Philadelphia", "modernName": "Benjamin Franklin Parkway, Philadelphia",
+        "precision": "exact", "chapter": 56,
+        "note": "Goal of the 7th stage on the Benjamin Franklin Parkway. The real Parkway was built after 1890 — an anachronism in the source, kept as the manga names it.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-franklin-parkway"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-75.15, 39.94889] },
+      "properties": {
+        "id": "independence-hall", "slug": "independence-hall", "name": "Independence Hall", "modernName": "Independence Hall, Philadelphia",
+        "precision": "exact", "chapter": 62,
+        "note": "Site of events during the 8th stage.",
+        "sourceIds": ["jw-corpse", "jw-diego", "wp-independence-hall"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-74.17005, 40.44749] },
+      "properties": {
+        "id": "union-beach", "slug": "union-beach", "name": "Union Beach", "modernName": "Union Beach, New Jersey",
+        "precision": "exact", "chapter": 60,
+        "note": "Goal of the 8th stage on Raritan Bay. Japanese Wikipedia says only 'New Jersey'; the name Union Beach is from JoJo's Bizarre Encyclopedia.",
+        "sourceIds": ["jw-race", "wp-union-beach"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-73.9825, 40.575] },
+      "properties": {
+        "id": "coney-island", "slug": "coney-island", "name": "Coney Island", "modernName": "Coney Island, Brooklyn",
+        "precision": "approximate", "chapter": 91,
+        "note": "Riders land here from escort boats during the final stage.",
+        "sourceIds": ["jw-race", "wp-coney-island"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-73.9964, 40.7057] },
+      "properties": {
+        "id": "brooklyn-bridge", "slug": "brooklyn-bridge", "name": "Brooklyn Bridge", "modernName": "Brooklyn Bridge, New York",
+        "precision": "exact", "chapter": 91,
+        "note": "Crossed into Manhattan during the final stage.",
+        "sourceIds": ["jw-race", "wp-brooklyn-bridge"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-74.01222, 40.70806] },
+      "properties": {
+        "id": "trinity-church", "slug": "trinity-church", "name": "Trinity Church", "modernName": "Trinity Church, Manhattan",
+        "precision": "exact", "chapter": 91,
+        "note": "The finish line of the race, in front of Trinity Church.",
+        "sourceIds": ["jw-race", "ja-wiki-sbr", "wp-trinity-church"]
+      }
+    }
+  ]
+}

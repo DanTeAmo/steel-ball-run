@@ -1,0 +1,67 @@
+import type { CSSProperties } from 'react'
+import type { Character } from '../../types'
+import { themeFor } from './themes'
+
+const url = (p: string) => `${import.meta.env.BASE_URL}${p}`
+
+/**
+ * Character artwork. `duotone` multiplies greyscale art into the theme's plate colour for the
+ * editorial look; `color` shows the original. Without artwork, an explicitly labelled empty
+ * plate is shown — never an invented likeness.
+ */
+export function Portrait({
+  character,
+  size = 'lg',
+  treatment = 'duotone',
+  className = '',
+  style,
+  fit = 'cover',
+  position = 'center top',
+  eager,
+}: {
+  character: Character
+  size?: 'sm' | 'lg'
+  treatment?: 'duotone' | 'color'
+  className?: string
+  style?: CSSProperties
+  fit?: 'cover' | 'contain'
+  position?: string
+  /** Load immediately (for art that is visible as soon as its section appears). */
+  eager?: boolean
+}) {
+  const t = themeFor(character.id)
+  const small = size === 'sm'
+  if (!character.portrait) {
+    return (
+      <div
+        className={`relative flex aspect-[3/4] flex-col justify-between overflow-hidden border-[3px] border-ink p-3 ${className}`}
+        style={{ background: t.plate, color: '#121116', ...style }}
+        role="img"
+        aria-label={`Portrait of ${character.name} not yet supplied`}
+      >
+        <span className="halftone absolute inset-0 opacity-25" />
+        <span className="catalog relative">Plate {character.archiveNo}</span>
+        <span
+          className={`relative bg-ivory px-2 py-1 ${small ? 'text-xs' : 'text-sm'} leading-snug`}
+        >
+          Portrait not yet supplied.
+        </span>
+      </div>
+    )
+  }
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{ background: treatment === 'duotone' ? t.plate : undefined, ...style }}
+    >
+      <img
+        src={url(character.portrait)}
+        alt={`${character.name}, artwork by Hirohiko Araki`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        className={`h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'} ${treatment === 'duotone' ? 'duotone' : ''}`}
+        style={{ objectPosition: position }}
+      />
+    </div>
+  )
+}

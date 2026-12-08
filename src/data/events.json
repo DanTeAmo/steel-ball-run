@@ -1,0 +1,170 @@
+[
+  {
+    "id": "ev-race-start", "slug": "race-start", "title": "The race begins at San Diego Beach",
+    "chapter": 5, "stageId": "stage-1", "locationId": "san-diego",
+    "characterIds": ["johnny-joestar", "gyro-zeppeli", "diego-brando"],
+    "summary": "On September 25, 1890, at 10 a.m., the field sets off from San Diego Beach toward New York, about 6,000 km away, for a grand prize of fifty million dollars.",
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "ev-disqualified-victory", "slug": "disqualified-victory", "title": "Disqualified victory",
+    "chapter": 12, "stageId": "stage-1", "locationId": null,
+    "characterIds": ["gyro-zeppeli", "diego-brando"],
+    "summary": "Gyro crosses the first goal ahead of the field but is penalised; Sandman is credited with the stage and Diego places second.",
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "ev-nails", "slug": "tusk-first-shown", "title": "Johnny's nails begin to spin",
+    "chapter": 19, "stageId": "stage-2", "locationId": null,
+    "characterIds": ["johnny-joestar", "gyro-zeppeli"],
+    "summary": "In the Arizona desert, Johnny's fingernails first fire as spinning projectiles — the ability later named Tusk.",
+    "sourceIds": ["jw-tusk"]
+  },
+  {
+    "id": "ev-left-arm", "slug": "corpse-left-arm", "title": "A corpse in the desert",
+    "chapter": 20, "stageId": "stage-2", "locationId": null,
+    "characterIds": ["johnny-joestar"],
+    "summary": "Johnny comes upon the first part of the Saint's Corpse, a left arm, during the desert crossing.",
+    "sourceIds": ["jw-johnny", "jw-corpse"]
+  },
+  {
+    "id": "ev-valentine-appears", "slug": "the-president", "title": "The President appears",
+    "chapter": 25, "stageId": "stage-2", "locationId": null,
+    "characterIds": ["funny-valentine"],
+    "summary": "Funny Valentine, President of the United States and a backer of the race, makes his first appearance, already pursuing the Corpse through his subordinates.",
+    "sourceIds": ["jw-valentine", "jw-race"]
+  },
+  {
+    "id": "ev-dinosaurs", "slug": "scary-monsters", "title": "Dinosaurs in the Rockies",
+    "chapter": 28, "endChapter": 31, "stageId": "stage-3", "locationId": null,
+    "characterIds": ["diego-brando", "gyro-zeppeli", "johnny-joestar"],
+    "summary": "In the Rocky Mountains, Dr. Ferdinand's Stand, Scary Monsters, turns living things into dinosaurs — Diego among them. Diego comes away with the ability as his own.",
+    "sourceIds": ["jw-scary-monsters", "jw-diego"]
+  },
+  {
+    "id": "ev-green-tomb", "slug": "green-tomb", "title": "The spine at the Green Tomb",
+    "chapter": 37, "endChapter": 39, "stageId": "stage-4", "locationId": null,
+    "characterIds": ["lucy-steel", "johnny-joestar", "gyro-zeppeli", "diego-brando"],
+    "summary": "Near Kansas City the spine of the Corpse surfaces at the Green Tomb. Lucy holds it, then asks Johnny and Gyro for help; in a storm Gyro's ball strikes Diego and injures Silver Bullet.",
+    "sourceIds": ["jw-corpse", "jw-lucy", "jw-diego"]
+  },
+  {
+    "id": "ev-diego-deal", "slug": "diego-deal", "title": "Diego's bargain",
+    "chapter": 40, "stageId": "stage-5", "locationId": null,
+    "characterIds": ["diego-brando", "funny-valentine"],
+    "summary": "Diego strikes a deal with Valentine, reportedly for the mayorship of Manhattan.",
+    "sourceIds": ["jw-diego"]
+  },
+  {
+    "id": "ev-right-eye", "slug": "right-eye", "title": "The right eye changes hands",
+    "chapter": 40, "stageId": "stage-5", "locationId": null,
+    "characterIds": ["gyro-zeppeli", "lucy-steel"],
+    "summary": "Gyro gives the Corpse's right eye to Lucy as part of a plan to take the heart, and with it loses the power it granted him.",
+    "sourceIds": ["jw-gyro", "jw-corpse", "jw-lucy"]
+  },
+  {
+    "id": "ev-golden-rectangle", "slug": "golden-rectangle", "title": "The Golden Rectangle",
+    "chapter": 43, "stageId": "stage-5", "locationId": null,
+    "characterIds": ["gyro-zeppeli", "johnny-joestar"],
+    "summary": "Gyro tells Johnny to find the ratio of about 1 : 1.618 in nature and spin his nails along it. The Golden Spin produces Tusk ACT2, and Johnny briefly stands.",
+    "sourceIds": ["jw-spin", "jw-tusk", "jw-johnny"]
+  },
+  {
+    "id": "ev-scarlet", "slug": "lucy-infiltration", "title": "Lucy inside the President's compound",
+    "chapter": 48, "endChapter": 50, "stageId": "stage-6", "locationId": null,
+    "characterIds": ["lucy-steel", "funny-valentine"],
+    "summary": "Disguised as Scarlet, Lucy infiltrates his base and takes the heart, ears and right arm of the Corpse.",
+    "sourceIds": ["jw-lucy", "jw-corpse"]
+  },
+  {
+    "id": "ev-ice-crossing", "slug": "ice-crossing", "title": "The ice crossing",
+    "chapter": 52, "endChapter": 55, "stageId": "stage-6", "locationId": "mackinac-straits",
+    "characterIds": ["gyro-zeppeli", "johnny-joestar"],
+    "summary": "The last 15 km of the 6th stage run over the frozen Straits of Mackinac between Lake Michigan and Lake Huron.",
+    "sourceIds": ["jw-race", "jw-corpse"]
+  },
+  {
+    "id": "ev-gettysburg", "slug": "gettysburg-junkyard", "title": "The Gettysburg junkyard",
+    "chapter": 56, "endChapter": 59, "stageId": "stage-7", "locationId": "gettysburg",
+    "characterIds": ["johnny-joestar", "gyro-zeppeli"],
+    "summary": "A junkyard near Gettysburg holds the torso of the Corpse. Tusk ACT3 first appears here, in chapter 59.",
+    "sourceIds": ["jw-corpse", "jw-tusk"]
+  },
+  {
+    "id": "ev-d4c", "slug": "d4c", "title": "Dirty Deeds Done Dirt Cheap",
+    "chapter": 61, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["funny-valentine"],
+    "summary": "Valentine's Stand is first shown: it carries him between parallel worlds. Its full name follows in chapter 62.",
+    "sourceIds": ["jw-d4c", "jw-valentine"]
+  },
+  {
+    "id": "ev-independence-hall", "slug": "independence-hall", "title": "Independence Hall",
+    "chapter": 62, "endChapter": 64, "stageId": "stage-8", "locationId": "independence-hall",
+    "characterIds": ["lucy-steel", "diego-brando", "funny-valentine"],
+    "summary": "In Philadelphia the head of the Corpse comes to Lucy. In chapter 64 Diego infiltrates Independence Hall to kill the President.",
+    "sourceIds": ["jw-corpse", "jw-lucy", "jw-diego"]
+  },
+  {
+    "id": "ev-ticket-to-ride", "slug": "ticket-to-ride", "title": "Ticket to Ride",
+    "chapter": 71, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["lucy-steel"],
+    "summary": "With the Corpse's head lodged inside her, Lucy manifests a Stand of her own.",
+    "sourceIds": ["jw-ttr", "jw-lucy"]
+  },
+  {
+    "id": "ev-infinite-rotation", "slug": "infinite-rotation", "title": "The power of the horse",
+    "chapter": 72, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["gyro-zeppeli", "johnny-joestar"],
+    "summary": "Gyro explains a rotation drawn from the horse: its power travels through the stirrups into the throwing arm. He knows of it but has never seen his father perform it.",
+    "sourceIds": ["jw-spin"]
+  },
+  {
+    "id": "ev-diego-falls", "slug": "diego-falls", "title": "The train",
+    "chapter": 75, "endChapter": 76, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["diego-brando", "funny-valentine"],
+    "summary": "Diego's last fight with Valentine ends with Diego killed by a moving train.",
+    "sourceIds": ["jw-diego", "en-wiki-sbr"]
+  },
+  {
+    "id": "ev-love-train", "slug": "love-train", "title": "Love Train",
+    "chapter": 77, "endChapter": 78, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["funny-valentine", "lucy-steel"],
+    "summary": "Drawing on the completed Corpse, Valentine's Stand gains a wall of light that sends any misfortune aimed at him elsewhere in the world. It is named in chapter 78.",
+    "sourceIds": ["jw-d4c", "jw-corpse"]
+  },
+  {
+    "id": "ev-ball-breaker", "slug": "ball-breaker", "title": "Ball Breaker",
+    "chapter": 83, "endChapter": 84, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["gyro-zeppeli", "funny-valentine"],
+    "summary": "Gyro's Golden Spin, thrown with the power of his horse, takes the form of Ball Breaker and breaks through Love Train. In chapter 84 Gyro is killed by Valentine.",
+    "sourceIds": ["jw-ball-breaker", "jw-gyro", "en-wiki-sbr"]
+  },
+  {
+    "id": "ev-act4", "slug": "tusk-act4", "title": "ACT4",
+    "chapter": 85, "endChapter": 89, "stageId": "stage-8", "locationId": null,
+    "characterIds": ["johnny-joestar", "funny-valentine", "lucy-steel"],
+    "summary": "Johnny reaches the infinite rotation through Slow Dancer, awakening Tusk ACT4. In chapter 89 he kills Valentine, and the Corpse separates from Lucy.",
+    "sourceIds": ["jw-tusk", "jw-johnny", "jw-valentine", "jw-corpse"]
+  },
+  {
+    "id": "ev-final-stage", "slug": "final-stage", "title": "Into Manhattan",
+    "chapter": 91, "endChapter": 94, "stageId": "stage-9", "locationId": "brooklyn-bridge",
+    "characterIds": ["johnny-joestar"],
+    "summary": "The final stage lands at Coney Island and crosses the Brooklyn Bridge to Trinity Church. Johnny retires from the race with 295 points.",
+    "sourceIds": ["jw-race", "jw-johnny"]
+  },
+  {
+    "id": "ev-race-result", "slug": "race-result", "title": "The final standings",
+    "chapter": 94, "stageId": "stage-9", "locationId": "trinity-church",
+    "characterIds": ["diego-brando", "johnny-joestar"],
+    "summary": "Pocoloco is declared the winner with 398 points. Diego Brando, on 442 points, is listed as disqualified; Johnny Joestar as retired.",
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "ev-trinity-vault", "slug": "trinity-vault", "title": "Beneath Trinity Church",
+    "chapter": 95, "stageId": "stage-9", "locationId": "trinity-church",
+    "characterIds": ["lucy-steel", "diego-brando"],
+    "summary": "A Diego from a parallel world carries the Corpse to a vault under Trinity Church. Lucy kills him using the head of the original Diego.",
+    "sourceIds": ["jw-corpse", "jw-lucy"]
+  }
+]

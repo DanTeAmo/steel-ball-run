@@ -1,0 +1,200 @@
+import { useEffect, useRef, useState } from 'react'
+import { ControlGroup, Reading, Segmented, Slider, Toggle } from '../../components/ui/Controls'
+import { useInView } from '../../hooks/motion'
+import { hasWebGL } from '../../utils/webgl'
+import { MoireRings } from '../../components/graphics/OpArt'
+import type { AxisKey, RotationScene, SceneParams } from './RotationScene'
+
+const DEFAULTS: SceneParams = {
+  omega: 2,
+  direction: 1,
+  axis: 'y',
+  paused: false,
+  wireframe: false,
+  showAxes: true,
+  showTrail: true,
+}
+
+export function RotationExperiment() {
+  const host = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<RotationScene | null>(null)
+  const [p, setP] = useState<SceneParams>(DEFAULTS)
+  const [tele, setTele] = useState({ angle: 0, rPerp: 0 })
+  const [failed, setFailed] = useState(() => !hasWebGL())
+  const inView = useInView(host)
+  const set = <K extends keyof SceneParams>(k: K, v: SceneParams[K]) =>
+    setP((o) => ({ ...o, [k]: v }))
+
+  // Three.js loads only with this experiment.
+  useEffect(() => {
+    if (failed || !host.current) return
+    let disposed = false
+    import('./RotationScene')
+      .then(({ RotationScene }) => {
+        if (disposed || !host.current) return
+        sceneRef.current = new RotationScene(host.current, DEFAULTS)
+        sceneRef.current.setRunning(true)
+      })
+      .catch(() => setFailed(true))
+    return () => {
+      disposed = true
+      sceneRef.current?.dispose()
+      sceneRef.current = null
+    }
+  }, [failed])
+
+  useEffect(() => sceneRef.current?.apply(p), [p])
+  useEffect(() => {
+    const run = () => sceneRef.current?.setRunning(inView && !document.hidden)
+    run()
+    document.addEventListener('visibilitychange', run)
+    return () => document.removeEventListener('visibilitychange', run)
+  }, [inView])
+
+  // Read-outs at 10 Hz rather than every frame.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const t = sceneRef.current?.telemetry
+      if (t) setTele({ angle: t.angle, rPerp: t.rPerp })
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const reset = () => {
+    setP(DEFAULTS)
+    sceneRef.current?.apply(DEFAULTS, true)
+    sceneRef.current?.reset()
+  }
+
+  const w = p.omega * p.direction
+  const rpm = (p.omega * 60) / (2 * Math.PI)
+  const period = p.omega > 0 ? (2 * Math.PI) / p.omega : Infinity
+
+  return (
+    <div className="grid gap-8 xl:grid-cols-[1fr_22rem]">
+      <div>
+        <div className="relative isolate aspect-[4/3] max-h-[78vh] w-full overflow-hidden border-[3px] border-ivory bg-lime shadow-[12px_12px_0_#7829e8] sm:aspect-[16/10]">
+          {failed ? (
+            <div className="absolute inset-0 grid place-items-center p-8 text-center text-paper">
+              <p className="max-w-[40ch]">
+                This experiment needs WebGL, which your browser has not made available. The
+                equations and read-outs alongside still describe the motion.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Op-art field behind the transparent WebGL canvas */}
+              <MoireRings className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[120%] -translate-x-1/2 -translate-y-1/2 opacity-[0.22]" />
+              <div ref={host} className="absolute inset-0 touch-none" />
+            </>
+          )}
+          <p className="catalog pointer-events-none absolute bottom-2 left-3 bg-ink px-2 text-lime">
+            drag to orbit the camera, scroll to zoom
+          </p>
+        </div>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <section>
+            <h3 className="font-display text-2xl text-paper">Formulas</h3>
+            <dl className="mt-3 space-y-2 font-mono text-sm text-paper/90">
+              <div>
+                <dt>θ(t) = θ₀ + ω t</dt>
+                <dd className="font-serif text-xs italic text-dust-light">
+                  angle swept at constant angular velocity
+                </dd>
+              </div>
+              <div>
+                <dt>T = 2π / ω, f = ω / 2π</dt>
+                <dd className="font-serif text-xs italic text-dust-light">period and frequency</dd>
+              </div>
+              <div>
+                <dt>v = ω × r, |v| = ω r⊥</dt>
+                <dd className="font-serif text-xs italic text-dust-light">
+                  speed of a point at distance r⊥ from the axis
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <p className="text-[0.95rem] leading-relaxed text-paper/85">
+            Every point of a rigid body shares the same angular velocity, but its speed depends on
+            how far it sits from the axis. Move the axis and the marked point&rsquo;s circle grows
+            or shrinks: on the axis it would not move at all. The red trace is its path in space.
+          </p>
+        </div>
+      </div>
+
+      <aside className="space-y-6 text-paper" aria-label="Experiment controls">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => set('paused', !p.paused)}
+            disabled={failed}
+          >
+            {p.paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" className="btn" onClick={reset} disabled={failed}>
+            Reset
+          </button>
+        </div>
+        <ControlGroup title="Motion">
+          <Slider
+            label="Angular velocity ω"
+            value={p.omega}
+            min={0}
+            max={12}
+            step={0.1}
+            onChange={(v) => set('omega', v)}
+            format={(v) => `${v.toFixed(1)} rad/s`}
+          />
+          <Segmented<AxisKey>
+            label="Axis of rotation"
+            value={p.axis}
+            onChange={(v) => set('axis', v)}
+            options={[
+              { value: 'x', label: 'x' },
+              { value: 'y', label: 'y' },
+              { value: 'z', label: 'z' },
+              { value: 'oblique', label: '(1,1,1)/√3' },
+            ]}
+          />
+          <Segmented<'1' | '-1'>
+            label="Direction"
+            value={String(p.direction) as '1' | '-1'}
+            onChange={(v) => set('direction', v === '1' ? 1 : -1)}
+            options={[
+              { value: '1', label: 'Counter-clockwise' },
+              { value: '-1', label: 'Clockwise' },
+            ]}
+          />
+        </ControlGroup>
+        <ControlGroup title="Display">
+          <Toggle
+            label="Coordinate axes"
+            checked={p.showAxes}
+            onChange={(v) => set('showAxes', v)}
+          />
+          <Toggle
+            label="Trajectory of the marked point"
+            checked={p.showTrail}
+            onChange={(v) => set('showTrail', v)}
+          />
+          <Toggle label="Wireframe" checked={p.wireframe} onChange={(v) => set('wireframe', v)} />
+        </ControlGroup>
+        <ControlGroup title="Readings">
+          <dl>
+            <Reading label="ω (signed)" value={`${w.toFixed(2)} rad/s`} />
+            <Reading label="Revolutions per minute" value={rpm.toFixed(1)} />
+            <Reading
+              label="Period T"
+              value={Number.isFinite(period) ? `${period.toFixed(3)} s` : '∞'}
+            />
+            <Reading label="Angle swept" value={`${tele.angle.toFixed(1)} rad`} />
+            <Reading label="Revolutions" value={(tele.angle / (2 * Math.PI)).toFixed(2)} />
+            <Reading label="Point's r⊥" value={`${tele.rPerp.toFixed(3)} R`} />
+            <Reading label="Point's speed" value={`${(p.omega * tele.rPerp).toFixed(3)} R/s`} />
+          </dl>
+        </ControlGroup>
+      </aside>
+    </div>
+  )
+}

@@ -1,0 +1,141 @@
+[
+  {
+    "id": "johnny-joestar", "slug": "johnny-joestar", "archiveNo": "D-001",
+    "name": "Johnny Joestar", "nameJa": "ジョニィ・ジョースター", "group": "rider",
+    "roleLabel": "Former jockey, race entrant",
+    "origin": "Danville, Kentucky, United States",
+    "firstChapter": 2,
+    "portrait": "assets/characters/johnny-joestar.webp",
+    "horse": { "text": "Slow Dancer, an eleven-year-old Appaloosa.", "chapter": 5, "sourceIds": ["jw-johnny", "ja-wiki-sbr"] },
+    "summary": { "text": "A nineteen-year-old former star jockey, paralysed from the waist down after being shot in the spine, who joins the race after Gyro's Steel Ball makes his legs move.", "chapter": 2, "sourceIds": ["jw-johnny", "en-wiki-sbr", "ja-wiki-sbr"] },
+    "biography": [
+      { "text": "Once a celebrated jockey, Johnny lost the use of his legs to a gunshot wound in the spine. At the start of the race, touching one of Gyro Zeppeli's spinning Steel Balls makes his legs move, and he enters the race on horseback to follow Gyro and learn its secret.", "chapter": 3, "sourceIds": ["jw-johnny", "en-wiki-sbr"] },
+      { "text": "In the Arizona desert he finds the first part of the Saint's Corpse, a left arm. From then on the Corpse parts become as central to his journey as the race itself.", "chapter": 20, "sourceIds": ["jw-johnny", "jw-corpse"] },
+      { "text": "His birth name is given as Jonathan Joestar.", "chapter": 42, "sourceIds": ["jw-johnny"] },
+      { "text": "Gyro's lesson on the Golden Rectangle lets him stand, briefly, for the first time since his injury.", "chapter": 43, "sourceIds": ["jw-johnny", "jw-spin"] },
+      { "text": "Through the infinite rotation he regains the use of his legs and awakens Tusk ACT4, with which he kills Funny Valentine in chapter 89. He retires from the race during the final stage with 295 points.", "chapter": 89, "sourceIds": ["jw-johnny", "jw-valentine", "jw-race", "en-wiki-sbr"] }
+    ],
+    "motivation": [
+      { "text": "To learn the Spin from Gyro and walk again.", "chapter": 3, "sourceIds": ["jw-johnny", "en-wiki-sbr"] },
+      { "text": "Later, to collect the parts of the Saint's Corpse for the same reason.", "chapter": 20, "sourceIds": ["jw-johnny", "en-wiki-sbr"] }
+    ],
+    "facts": [
+      { "label": "Age", "value": "19", "chapter": 2, "sourceIds": ["jw-johnny", "ja-wiki-sbr"] },
+      { "label": "Nationality", "value": "American", "chapter": 2, "sourceIds": ["jw-johnny", "ja-wiki-sbr"] },
+      { "label": "Born", "value": "1872, Danville, Kentucky", "chapter": 2, "sourceIds": ["jw-johnny"] },
+      { "label": "First appearance", "value": "Chapter 2", "chapter": 2, "sourceIds": ["jw-johnny"], "uncertain": "The Gyro Zeppeli entry dates their first meeting to chapter 3; not checked against the printed manga." }
+    ],
+    "sourceIds": ["jw-johnny", "ja-wiki-sbr", "en-wiki-sbr"]
+  },
+  {
+    "id": "gyro-zeppeli", "slug": "gyro-zeppeli", "archiveNo": "D-002",
+    "name": "Gyro Zeppeli", "nameJa": "ジャイロ・ツェペリ", "group": "rider",
+    "roleLabel": "Executioner and doctor, race entrant",
+    "origin": "Kingdom of Naples",
+    "firstChapter": 1,
+    "portrait": "assets/characters/gyro-zeppeli.webp",
+    "horse": { "text": "Valkyrie, a four-year-old stock horse.", "chapter": 2, "sourceIds": ["jw-gyro", "ja-wiki-sbr"] },
+    "summary": { "text": "A Neapolitan who rides with a pair of Steel Balls and the Zeppeli family's art of rotation, the Spin.", "chapter": 1, "sourceIds": ["jw-gyro", "ja-wiki-sbr", "en-wiki-sbr"] },
+    "biography": [
+      { "text": "Gyro arrives in America carrying two Steel Balls. Spun by hand, they return to the thrower, and the Spin they carry can move muscle inside a body.", "chapter": 1, "sourceIds": ["jw-gyro", "jw-spin"] },
+      { "text": "He reveals why he rides: to win a pardon for Marco, a boy he was ordered to execute.", "chapter": 21, "sourceIds": ["jw-gyro"] },
+      { "text": "The Zeppeli family has served the kingdom as royal executioners in secret for about 350 years, combining the Spin with anatomy for both medicine and execution. Gyro was trained by his father, Gregorio.", "chapter": 45, "sourceIds": ["jw-gyro", "jw-spin", "en-wiki-sbr"] },
+      { "text": "He wins the 6th stage.", "chapter": 55, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "His real name, Julius Caesar Zeppeli, is revealed; 'Gyro' is a nickname.", "chapter": 76, "sourceIds": ["jw-gyro"] },
+      { "text": "His Golden Spin, thrown with the power of his horse, breaks through Love Train as Ball Breaker. He is then killed by Valentine, in chapter 84.", "chapter": 84, "sourceIds": ["jw-gyro", "jw-ball-breaker", "en-wiki-sbr"] }
+    ],
+    "motivation": [
+      { "text": "To win the race and, with it, a pardon for the boy Marco.", "chapter": 21, "sourceIds": ["jw-gyro"] }
+    ],
+    "facts": [
+      { "label": "Age", "value": "24", "chapter": 64, "sourceIds": ["jw-gyro", "ja-wiki-sbr"] },
+      { "label": "Nationality", "value": "Neapolitan", "chapter": 1, "sourceIds": ["jw-gyro", "ja-wiki-sbr", "en-wiki-sbr"] },
+      { "label": "Born", "value": "1866", "chapter": 64, "sourceIds": ["jw-gyro"] },
+      { "label": "First appearance", "value": "Chapter 1", "chapter": 1, "sourceIds": ["jw-gyro"] }
+    ],
+    "sourceIds": ["jw-gyro", "ja-wiki-sbr", "en-wiki-sbr"]
+  },
+  {
+    "id": "diego-brando", "slug": "diego-brando", "archiveNo": "D-003",
+    "name": "Diego Brando", "nameJa": "ディエゴ・ブランドー", "group": "rider",
+    "roleLabel": "Professional jockey, race entrant",
+    "origin": "Great Britain",
+    "firstChapter": 1,
+    "portrait": "assets/characters/diego-brando.webp",
+    "horse": { "text": "Silver Bullet.", "chapter": 5, "sourceIds": ["jw-diego", "ja-wiki-sbr"] },
+    "summary": { "text": "A twenty-year-old British professional jockey, known as \"Dio\".", "chapter": 1, "sourceIds": ["jw-diego", "ja-wiki-sbr", "en-wiki-sbr"] },
+    "biography": [
+      { "text": "A professional jockey from Britain, Diego rides to climb socially and to get back at those who looked down on him and his mother.", "chapter": 1, "sourceIds": ["jw-diego"] },
+      { "text": "He wins the 2nd stage at Monument Valley.", "chapter": 28, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "In the Rocky Mountains, Dr. Ferdinand's Scary Monsters turns him into a dinosaur under its control. After taking a Corpse part, he keeps the power as his own.", "chapter": 31, "sourceIds": ["jw-scary-monsters", "jw-diego"] },
+      { "text": "He makes a deal with Funny Valentine, reportedly for the mayorship of Manhattan.", "chapter": 40, "sourceIds": ["jw-diego"] },
+      { "text": "He wins the 7th stage at Philadelphia, then infiltrates Independence Hall to kill the President.", "chapter": 64, "sourceIds": ["jw-race", "jw-diego"] },
+      { "text": "His final fight with Valentine ends with his death beneath a moving train. On the standings he finishes with 442 points and is listed as disqualified.", "chapter": 76, "sourceIds": ["jw-diego", "en-wiki-sbr", "jw-race"] },
+      { "text": "A Diego from a parallel world appears in the final chapters; Lucy Steel kills him beneath Trinity Church.", "chapter": 95, "sourceIds": ["jw-corpse", "jw-lucy"] }
+    ],
+    "motivation": [
+      { "text": "Wealth and standing — revenge on the society that scorned him and his mother.", "chapter": 1, "sourceIds": ["jw-diego"] }
+    ],
+    "facts": [
+      { "label": "Age", "value": "20", "chapter": 1, "sourceIds": ["jw-diego"] },
+      { "label": "Nationality", "value": "British", "chapter": 1, "sourceIds": ["jw-diego", "ja-wiki-sbr", "en-wiki-sbr"] },
+      { "label": "Nickname", "value": "Dio", "chapter": 1, "sourceIds": ["jw-diego"] },
+      { "label": "First appearance", "value": "Chapter 1", "chapter": 1, "sourceIds": ["jw-diego"] }
+    ],
+    "sourceIds": ["jw-diego", "ja-wiki-sbr", "en-wiki-sbr"]
+  },
+  {
+    "id": "funny-valentine", "slug": "funny-valentine", "archiveNo": "D-004",
+    "name": "Funny Valentine", "nameJa": "ファニー・ヴァレンタイン", "group": "non-rider",
+    "roleLabel": "President of the United States",
+    "origin": "Philadelphia, United States",
+    "firstChapter": 25,
+    "portrait": "assets/characters/funny-valentine.webp",
+    "horse": null,
+    "summary": { "text": "The 23rd President of the United States in the world of the story, and a backer of the Steel Ball Run.", "chapter": 25, "sourceIds": ["jw-valentine", "jw-race", "en-wiki-sbr"] },
+    "biography": [
+      { "text": "Mentioned in chapter 13 and first seen in chapter 25, Valentine is already pursuing the Saint's Corpse through his subordinates. In history, Benjamin Harrison held the office in 1890; the manga's President is fictional.", "chapter": 25, "sourceIds": ["jw-valentine", "en-wiki-sbr"] },
+      { "text": "His Stand, Dirty Deeds Done Dirt Cheap, is revealed: it moves him and others between parallel worlds.", "chapter": 61, "sourceIds": ["jw-d4c", "jw-valentine"] },
+      { "text": "He is the hidden mastermind behind the race, gathering the Corpse to make the United States the dominant power in the world.", "chapter": 61, "sourceIds": ["jw-valentine", "jw-race", "en-wiki-sbr"] },
+      { "text": "With the completed Corpse he gains Love Train. Johnny Joestar kills him with Tusk ACT4.", "chapter": 89, "sourceIds": ["jw-valentine", "jw-d4c", "en-wiki-sbr"] }
+    ],
+    "motivation": [
+      { "text": "To gather every part of the Saint's Corpse for his nation.", "chapter": 61, "sourceIds": ["jw-valentine", "en-wiki-sbr"] }
+    ],
+    "facts": [
+      { "label": "Age", "value": "43", "chapter": 64, "sourceIds": ["jw-valentine", "ja-wiki-sbr"], "uncertain": "Chapter 64 originally printed 48." },
+      { "label": "Born", "value": "September 20, 1847, Philadelphia", "chapter": 64, "sourceIds": ["jw-valentine"] },
+      { "label": "Office", "value": "23rd President of the United States (fictional)", "chapter": 25, "sourceIds": ["jw-valentine", "en-wiki-sbr"] },
+      { "label": "First appearance", "value": "Chapter 25 (mentioned in 13)", "chapter": 25, "sourceIds": ["jw-valentine"] }
+    ],
+    "sourceIds": ["jw-valentine", "ja-wiki-sbr", "en-wiki-sbr"]
+  },
+  {
+    "id": "lucy-steel", "slug": "lucy-steel", "archiveNo": "D-005",
+    "name": "Lucy Steel", "nameJa": "ルーシー・スティール", "group": "non-rider",
+    "roleLabel": "Wife of the race organizer",
+    "origin": "United States (Irish-American)",
+    "firstChapter": 36,
+    "portrait": "assets/characters/lucy-steel.webp",
+    "horse": null,
+    "summary": { "text": "The fourteen-year-old wife of Steven Steel, organizer of the race, who steps into the struggle over the Corpse to protect him.", "chapter": 36, "sourceIds": ["jw-lucy", "ja-wiki-sbr"] },
+    "biography": [
+      { "text": "Born Lucy Pendleton, she is married to Steven Steel. The marriage is platonic: he married her to shield her from a mafia debt of her father's.", "chapter": 36, "sourceIds": ["jw-lucy"] },
+      { "text": "She comes to hold the spine of the Corpse at the Green Tomb and asks Johnny and Gyro for help. Gyro entrusts her with the right eye.", "chapter": 40, "sourceIds": ["jw-lucy", "jw-corpse", "jw-gyro"] },
+      { "text": "Disguised as Scarlet, she infiltrates the President's compound and escapes with the heart, ears and right arm of the Corpse.", "chapter": 50, "sourceIds": ["jw-lucy", "jw-corpse"] },
+      { "text": "In Philadelphia the Corpse's head lodges inside her, and she manifests the Stand Ticket to Ride.", "chapter": 71, "sourceIds": ["jw-lucy", "jw-ttr", "jw-corpse"] },
+      { "text": "The other parts replace her body until she becomes the completed Corpse, the source of Valentine's Love Train. The Corpse separates from her in chapter 89.", "chapter": 89, "sourceIds": ["jw-lucy", "jw-corpse"] },
+      { "text": "Beneath Trinity Church she kills the parallel-world Diego with the head of the original, and is reunited with Steven.", "chapter": 95, "sourceIds": ["jw-lucy", "jw-corpse"] }
+    ],
+    "motivation": [
+      { "text": "To protect her husband, Steven Steel.", "chapter": 39, "sourceIds": ["jw-lucy"] }
+    ],
+    "facts": [
+      { "label": "Age", "value": "14", "chapter": 36, "sourceIds": ["jw-lucy", "ja-wiki-sbr"] },
+      { "label": "Maiden name", "value": "Pendleton", "chapter": 36, "sourceIds": ["jw-lucy"] },
+      { "label": "Nationality", "value": "American", "chapter": 36, "sourceIds": ["jw-lucy"] },
+      { "label": "First appearance", "value": "Chapter 1, unnamed; named in chapter 36", "chapter": 36, "sourceIds": ["jw-lucy"] }
+    ],
+    "sourceIds": ["jw-lucy", "ja-wiki-sbr"]
+  }
+]

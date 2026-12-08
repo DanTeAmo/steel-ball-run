@@ -1,0 +1,502 @@
+@import 'tailwindcss';
+
+/*
+ * BIZARRE design system.
+ * Legacy token names (coal, paper, blood, gold, dust) are kept as aliases so existing markup
+ * follows the new palette; new work uses the named colours directly.
+ */
+@theme {
+  --color-ink: #121116;
+  --color-ivory: #f2ece0;
+  --color-lime: #d5f542;
+  --color-purple: #7829e8;
+  --color-crimson: #c92c48;
+  --color-cobalt: #3455db;
+  --color-pink: #d69ba8;
+  --color-gold: #cba35c;
+
+  --color-coal: #121116;
+  --color-paper: #f2ece0;
+  --color-paper-light: #fbf8f0;
+  --color-paper-deep: #e6dfcd;
+  --color-blood: #c92c48;
+  --color-blood-light: #e8607a;
+  --color-dust: #625d6b;
+  --color-dust-light: #a7a2b0;
+
+  --font-poster: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-serif: 'Bodoni Moda', Georgia, serif;
+  --font-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-jp: 'Dela Gothic One', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+
+  --ease-archive: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-ivory);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+  .on-coal :focus-visible {
+    outline-color: var(--color-lime);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-poster);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  input[type='range'] {
+    accent-color: var(--color-crimson);
+  }
+  .on-coal input[type='range'] {
+    accent-color: var(--color-lime);
+  }
+}
+
+@layer components {
+  .prose-archive {
+    max-width: 64ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .prose-archive p + p {
+    margin-top: 1em;
+  }
+
+  /* Field labels: condensed, tracked, small — the magazine "kicker". */
+  .label {
+    font-family: var(--font-poster);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    color: var(--color-dust);
+  }
+  .on-coal .label {
+    color: var(--color-dust-light);
+  }
+
+  .catalog {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    font-feature-settings: 'zero' 1;
+  }
+
+  /* Poster type helpers */
+  .poster {
+    font-family: var(--font-poster);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+  }
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 2px currentColor;
+    -webkit-text-stroke-color: var(--stroke, var(--color-ink));
+  }
+  .editorial {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+  .vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .jp {
+    font-family: var(--font-jp);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+
+  .rule {
+    border-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+  .on-coal .rule {
+    border-color: color-mix(in srgb, var(--color-ivory) 18%, transparent);
+  }
+
+  .link-archive {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition:
+      text-decoration-color 0.2s,
+      background-color 0.2s;
+  }
+  .link-archive:hover {
+    text-decoration-color: var(--color-crimson);
+  }
+  .on-coal .link-archive:hover {
+    text-decoration-color: var(--color-lime);
+  }
+
+  /* Buttons: hard-edged, hard shadow, press-in on active. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    border: 2px solid currentColor;
+    font-family: var(--font-poster);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 1rem;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      transform 0.15s var(--ease-snap),
+      box-shadow 0.15s var(--ease-snap);
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  .on-coal .btn:hover {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+  }
+  .btn-primary {
+    background: var(--color-crimson);
+    border-color: var(--color-ink);
+    color: var(--color-ivory);
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  .btn-primary:hover {
+    background: var(--color-ink);
+    color: var(--color-lime);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--color-crimson);
+  }
+  .on-coal .btn-primary {
+    background: var(--color-lime);
+    color: var(--color-ink);
+    border-color: var(--color-lime);
+    box-shadow: 5px 5px 0 var(--color-purple);
+  }
+  .on-coal .btn-primary:hover {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+  }
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--color-ink);
+  }
+  .btn[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-lime);
+  }
+  .on-coal .btn[aria-pressed='true'] {
+    background: var(--color-lime);
+    border-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    border: 2px solid currentColor;
+    font-family: var(--font-poster);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    border-color: var(--color-ink);
+  }
+  .on-coal .chip[aria-pressed='true'] {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    border-color: var(--color-ivory);
+  }
+  .chip[aria-pressed='false'] {
+    opacity: 0.55;
+  }
+
+  /* Manga panel: thick ink border, hard offset shadow, optionally a clipped corner. */
+  .panel {
+    position: relative;
+    border: 3px solid var(--color-ink);
+    background: var(--color-paper-light);
+    box-shadow: 8px 8px 0 var(--color-ink);
+  }
+  .panel-cut {
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+  }
+  .on-coal .panel {
+    border-color: var(--color-ivory);
+    background: var(--color-ink);
+    box-shadow: 8px 8px 0 var(--color-lime);
+  }
+
+  /* Redaction: crimson-and-ink tape. */
+  .sealed {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-ink),
+      var(--color-ink) 10px,
+      #2a2431 10px,
+      #2a2431 20px
+    );
+    color: var(--color-ivory);
+    border-left: 6px solid var(--color-crimson);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Halftone dot field in the current colour. */
+  .halftone {
+    background-image: radial-gradient(currentColor 1.15px, transparent 1.4px);
+    background-size: 9px 9px;
+  }
+  .halftone-lg {
+    background-image: radial-gradient(currentColor 2.6px, transparent 3px);
+    background-size: 14px 14px;
+  }
+
+  /* Diagonal hatching / speed field. */
+  .hatch {
+    background-image: repeating-linear-gradient(-62deg, currentColor 0 2px, transparent 2px 12px);
+  }
+
+  /* Legacy name: the Spin's dark field, now ink with a violet grid. */
+  .bg-blueprint {
+    background-color: var(--color-ink);
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--color-purple) 22%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-purple) 22%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 40px 40px;
+  }
+
+  /* Two-tone image treatment: greyscale art multiplied into the parent's colour field. */
+  .duotone {
+    filter: grayscale(1) contrast(1.25) brightness(1.05);
+    mix-blend-mode: multiply;
+  }
+
+  .clip-slant {
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  }
+  .clip-slant-r {
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+  to {
+    opacity: 1;
+    clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate(18px, -6px) rotate(0.6deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%);
+  }
+}
+
+/* Diagonal wipe on every section change. */
+.page-enter {
+  animation: page-enter 0.6s var(--ease-snap) both;
+}
+.menu-enter {
+  animation: wipe-in 0.35s var(--ease-snap) both;
+}
+.panel-in {
+  animation: panel-in 0.45s var(--ease-archive) both;
+}
+.wipe-in {
+  animation: wipe-in 0.9s var(--ease-snap) both;
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.spin-slow {
+  animation: spin-slow 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Race map markers: rotated squares, numbered tags. */
+.map-marker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-poster);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 13px;
+  color: var(--color-ink);
+}
+.map-marker-dot {
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border: 2px solid var(--color-ink);
+  background: var(--color-ivory);
+  flex: none;
+  transition:
+    transform 0.25s var(--ease-snap),
+    background 0.2s;
+}
+.map-marker.is-exact .map-marker-dot {
+  background: var(--color-ink);
+}
+.map-marker-label {
+  white-space: nowrap;
+  padding: 1px 5px;
+  background: var(--color-ivory);
+  border: 1.5px solid var(--color-ink);
+}
+.map-marker:hover .map-marker-dot,
+.map-marker:focus-visible .map-marker-dot,
+.map-marker.is-selected .map-marker-dot {
+  transform: rotate(45deg) scale(1.5);
+  border-color: var(--color-crimson);
+}
+.map-marker.is-exact.is-selected .map-marker-dot {
+  background: var(--color-crimson);
+}
+.map-marker.is-selected .map-marker-label {
+  color: var(--color-ink);
+  background: var(--color-lime);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+@media (max-width: 640px) {
+  .map-marker-label {
+    display: none;
+  }
+  .map-marker.is-selected .map-marker-label {
+    display: inline;
+  }
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--color-ink) !important;
+  border: 2px solid var(--color-ink);
+  background: var(--color-ivory) !important;
+}
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--color-ivory) 88%, transparent) !important;
+  font-family: var(--font-sans);
+  font-size: 11px;
+}

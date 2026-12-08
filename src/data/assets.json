@@ -1,0 +1,162 @@
+[
+  {
+    "id": "art-johnny",
+    "path": "assets/characters/johnny-joestar.webp",
+    "title": "Johnny Joestar — Steel Ball Run Vol. 19 cover",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:JumpComicsSBR19.png",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Dossier D-001, home"
+  },
+  {
+    "id": "art-gyro",
+    "path": "assets/characters/gyro-zeppeli.webp",
+    "title": "Gyro Zeppeli — Steel Ball Run Vol. 18 cover",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:JumpComicsSBR18.png",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Dossier D-002, home"
+  },
+  {
+    "id": "art-duo",
+    "path": "assets/characters/johnny-and-gyro.webp",
+    "title": "Johnny and Gyro — series title page, Weekly Shōnen Jump 2004 No. 10 (bottom strip cropped)",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:WSJ2004No10.png",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Home cover"
+  },
+  {
+    "id": "art-diego",
+    "path": "assets/characters/diego-brando.webp",
+    "title": "Diego Brando — chapter 68 colour page (cropped to remove the chapter title)",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:SBR_Chapter_68.jpg",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Dossier D-003, home"
+  },
+  {
+    "id": "art-valentine",
+    "path": "assets/characters/funny-valentine.webp",
+    "title": "Funny Valentine — chapter 72 figure, background removed (digital colour edition)",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:Valentine_Normal_Infobox_Manga.png",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Dossier D-004, home"
+  },
+  {
+    "id": "art-lucy",
+    "path": "assets/characters/lucy-steel.webp",
+    "title": "Lucy Steel — Steel Ball Run Vol. 20 cover",
+    "author": "Hirohiko Araki",
+    "date": "2004–2011",
+    "source": "https://jojowiki.com/File:JumpComicsSBR20.png",
+    "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
+    "use": "Dossier D-005, home"
+  },
+  {
+    "id": "img-canyon-de-chelly",
+    "path": "assets/landscapes/arizona-canyon-de-chelly-1873.webp",
+    "title": "Canyon de Chelly, Arizona (Wheeler Survey)",
+    "author": "Timothy H. O'Sullivan, U.S. Army Corps of Engineers",
+    "date": "1873",
+    "source": "https://commons.wikimedia.org/wiki/File:Canyon_de_Chelly_ppmsca.10057.jpg",
+    "license": "Public domain (work of the U.S. federal government)",
+    "use": "Homepage directory, The Race"
+  },
+  {
+    "id": "img-tetons",
+    "path": "assets/landscapes/rocky-mountains-tetons-1878.webp",
+    "title": "Tetons from the east, Wyoming (Hayden Survey)",
+    "author": "William Henry Jackson",
+    "date": "1878",
+    "source": "https://commons.wikimedia.org/wiki/File:Tetons_from_the_east._Wyoming_-_NARA_-_517662.jpg",
+    "license": "Public domain (work of the U.S. federal government)",
+    "use": "About page"
+  },
+  {
+    "id": "img-plains",
+    "path": "assets/landscapes/great-plains-kansas-1867.webp",
+    "title": "View on the Plains, Kansas, 6 miles west of Fort Hays",
+    "author": "Alexander Gardner",
+    "date": "1867",
+    "source": "https://commons.wikimedia.org/wiki/File:View_on_the_Plains,_Kansas,_6_miles_west_of_Fort_Hays,_586_miles_west_of_St._Louis,_Mo,_by_Gardner,_Alexander,_1821-1882.jpg",
+    "license": "Public domain in the US (published before 1931)",
+    "use": "About page"
+  },
+  {
+    "id": "img-railroads-1890",
+    "path": "assets/maps/us-railroad-systems-1890.webp",
+    "title": "Railroad systems of the United States: 1890 (Statistical Atlas, Eleventh Census)",
+    "author": "Henry Gannett / U.S. Census Office; Julius Bien & Co.",
+    "date": "1890 data, published 1898",
+    "source": "https://commons.wikimedia.org/wiki/File:372._Railroad_systems_of_the_United_States-_1890._Julius_Bien_%26_Co._Lith.,_N.Y._(1898)_(IA_dr_372-railroad-systems-of-the-united-states-1890-julius-bien-co-lith-1873060).jpg",
+    "license": "Public domain in the US (published before 1931); Public Domain Mark 1.0",
+    "use": "About page"
+  },
+  {
+    "id": "img-state-street",
+    "path": "assets/landscapes/new-york-state-street-1891.webp",
+    "title": "7 and 8 State Street in 1891, Lower Manhattan",
+    "author": "Robert L. Bracklow",
+    "date": "1891",
+    "source": "https://commons.wikimedia.org/wiki/File:7_and_8_State_Street_in_1891.jpg",
+    "license": "Public domain in the US (published before 1931)",
+    "use": "About page"
+  },
+  {
+    "id": "img-san-diego",
+    "path": "assets/landscapes/san-diego-view-of-town-c1898.webp",
+    "title": "View of Town, San Diego, Calif.",
+    "author": "Detroit Photographic Company",
+    "date": "after 1898",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Town,_San_Diego,_Calif_(NYPL_b12647398-67752).tiff",
+    "license": "Public domain in the US (published before 1931)",
+    "use": "About page"
+  },
+  {
+    "id": "img-coronado",
+    "path": "assets/landscapes/san-diego-coronado-birds-eye-1880s.webp",
+    "title": "Bird's eye view of Coronado Beach, San Diego Bay and city of San Diego",
+    "author": "E. S. Moore",
+    "date": "1880s",
+    "source": "https://commons.wikimedia.org/wiki/File:Bird%27s_eye_view_of_Coronado_Beach,_San_Diego_Bay_and_city_of_San_Diego,_Cal._in_distance_LOC_86690660.jpg",
+    "license": "Public domain in the US (published before 1931); Public Domain Mark 1.0",
+    "use": "Reserve: original kept in assets-src/, not published"
+  },
+  {
+    "id": "img-horse-in-motion",
+    "path": "assets/illustrations/horse-in-motion-1878.webp",
+    "title": "The Horse in Motion",
+    "author": "Eadweard Muybridge",
+    "date": "1878",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg",
+    "license": "Public domain in the US (published before 1931); Public Domain Mark 1.0",
+    "use": "Homepage directory, The Dossiers"
+  },
+  {
+    "id": "geo-natural-earth",
+    "path": "assets/maps/geo/*.geojson",
+    "title": "Natural Earth 1:50m states, lakes, rivers, countries (filtered)",
+    "author": "Natural Earth",
+    "date": "v5",
+    "source": "https://www.naturalearthdata.com/",
+    "license": "Public domain",
+    "use": "Race map base layers, homepage map, offline fallback map"
+  },
+  {
+    "id": "tiles-openfreemap",
+    "path": "https://tiles.openfreemap.org/planet",
+    "title": "OpenFreeMap vector tiles (optional modern detail layer)",
+    "author": "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
+    "date": "live",
+    "source": "https://openfreemap.org/",
+    "license": "Free to use with attribution; map data © OpenStreetMap contributors (ODbL)",
+    "use": "Race map, toggleable layer"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "golden-ratio", "slug": "golden-ratio", "number": "01",
+    "title": "Golden Ratio",
+    "subtitle": "The golden rectangle, the Fibonacci sequence, and two spirals that are not the same",
+    "summary": "Cut a square from a golden rectangle and what remains is another golden rectangle. Repeat, and the squares march inward toward a single point. Quarter-circle arcs drawn in each square give the familiar 'Fibonacci spiral' — a close approximation of the true golden spiral, a logarithmic curve.",
+    "canonNote": { "text": "In chapter 43 Gyro gives Johnny the ratio of the Golden Rectangle as about 1 : 1.618 and tells him to find it in nature. Rotation that follows it — the Golden Spin — is stronger than an ordinary throw. That power is fiction; the geometry on this page is real.", "chapter": 43, "sourceIds": ["jw-spin"] },
+    "relatedAbilityIds": ["spin", "tusk", "ball-breaker"],
+    "relatedCharacterIds": ["gyro-zeppeli", "johnny-joestar"],
+    "sourceIds": ["sci-golden-ratio", "sci-golden-spiral", "sci-fibonacci", "jw-spin"]
+  },
+  {
+    "id": "rotational-dynamics", "slug": "rotational-dynamics", "number": "02",
+    "title": "Rotational Dynamics",
+    "subtitle": "Angular velocity, axis and the path of a single point on a spinning sphere",
+    "summary": "A rigid sphere turns about an axis at angular velocity ω. Every point on it shares the same ω, but its speed v = ωr⊥ depends on its distance from the axis. Trace one point and watch its circle change as the axis moves.",
+    "canonNote": { "text": "Gyro's Steel Balls are thrown spinning and return to the hand; the Zeppeli Spin passes rotation into a body. The archive treats that as fiction — this experiment models only rigid-body rotation.", "chapter": 1, "sourceIds": ["jw-spin", "jw-gyro"] },
+    "relatedAbilityIds": ["spin"],
+    "relatedCharacterIds": ["gyro-zeppeli"],
+    "sourceIds": ["sci-angular-velocity", "jw-spin"]
+  },
+  {
+    "id": "spiral-geometry", "slug": "spiral-geometry", "number": "03",
+    "title": "Spiral Geometry",
+    "subtitle": "Archimedean, logarithmic and golden spirals in polar coordinates",
+    "summary": "An Archimedean spiral adds the same distance with every turn. A logarithmic spiral multiplies by the same factor, so it looks identical at every scale. The golden spiral is the logarithmic spiral whose factor is φ every quarter turn.",
+    "canonNote": null,
+    "relatedAbilityIds": ["spin", "tusk"],
+    "relatedCharacterIds": [],
+    "sourceIds": ["sci-arch-spiral", "sci-log-spiral", "sci-golden-spiral"]
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "stage-1", "slug": "1st-stage", "number": 1, "title": "1st Stage",
+    "from": "San Diego Beach", "to": "Santa Maria Novella Church", "distance": "15 km (15,000 m)",
+    "startChapter": 5, "endChapter": 12,
+    "winnerId": null, "winnerName": "Sandman", "winnerChapter": 12,
+    "routeLocationIds": ["san-diego"],
+    "summary": [
+      { "text": "The race opens on September 25, 1890, at 10 a.m. on the beach at San Diego. The first stage is a short 15 km dash inland; the course crosses a bridge over a dried-up river around the 3 km mark, and a forest offers a shortcut.", "chapter": 5, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Gyro Zeppeli crosses the line first but is penalised, and the stage goes to Sandman, with Diego Brando second and Pocoloco third. Chapter 12 is titled \"1st Stage: Disqualified Victory\".", "chapter": 12, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-2", "slug": "2nd-stage", "number": 2, "title": "2nd Stage",
+    "from": "Santa Maria Novella Church", "to": "Monument Valley", "distance": "1,200 km",
+    "startChapter": 13, "endChapter": 28,
+    "winnerId": "diego-brando", "winnerName": null, "winnerChapter": 28,
+    "routeLocationIds": ["san-diego", "monument-valley"],
+    "summary": [
+      { "text": "The long crossing of the Arizona desert. The encyclopedia records 1,219 retirements on this stage, 523 of them caused by a Devil's Palm, and 82 deaths.", "chapter": 13, "sourceIds": ["jw-race"] },
+      { "text": "Diego Brando wins the stage, with Johnny Joestar second and Sandman third.", "chapter": 28, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-3", "slug": "3rd-stage", "number": 3, "title": "3rd Stage",
+    "from": "Monument Valley", "to": "Cañon City", "distance": null,
+    "conflict": "Sources disagree on the distance: 510 km (JoJo's Bizarre Encyclopedia) against 710 km (Japanese Wikipedia).",
+    "startChapter": 28, "endChapter": 32,
+    "winnerId": null, "winnerName": "Hot Pants", "winnerChapter": 32,
+    "routeLocationIds": ["monument-valley", "canon-city"],
+    "summary": [
+      { "text": "A mountain stage through the Rocky Mountains, with cougars along the trail.", "chapter": 28, "sourceIds": ["jw-race"] },
+      { "text": "Hot Pants takes the stage, ahead of Johnny Joestar and Diego Brando.", "chapter": 32, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-4", "slug": "4th-stage", "number": 4, "title": "4th Stage",
+    "from": "Cañon City", "to": "Kansas City", "distance": "1,250 km",
+    "startChapter": 33, "endChapter": 40,
+    "winnerId": null, "winnerName": "Norisuke Higashikata", "winnerChapter": 40,
+    "routeLocationIds": ["canon-city", "kansas-city"],
+    "summary": [
+      { "text": "Across the Great Plains toward Kansas City. One death is recorded on this stage.", "chapter": 33, "sourceIds": ["jw-race"] },
+      { "text": "Norisuke Higashikata wins, with Pocoloco second and Gyro Zeppeli third.", "chapter": 40, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-5", "slug": "5th-stage", "number": 5, "title": "5th Stage",
+    "from": "Kansas City", "to": "Chicago", "distance": "780 km",
+    "startChapter": 40, "endChapter": 45,
+    "winnerId": null, "winnerName": "Pocoloco", "winnerChapter": 45,
+    "routeLocationIds": ["kansas-city", "chicago"],
+    "summary": [
+      { "text": "The route crosses the Mississippi River about 378 km before the goal on the shore of Lake Michigan at Chicago. Two deaths are recorded.", "chapter": 40, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Pocoloco wins, ahead of Norisuke Higashikata and Hot Pants.", "chapter": 45, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-6", "slug": "6th-stage", "number": 6, "title": "6th Stage",
+    "from": "Chicago", "to": "Mackinaw City", "distance": "690 km",
+    "startChapter": 45, "endChapter": 55,
+    "winnerId": "gyro-zeppeli", "winnerName": null, "winnerChapter": 55,
+    "routeLocationIds": ["chicago", "mackinac-straits", "mackinaw-city"],
+    "summary": [
+      { "text": "North through snowbound Wisconsin, with wolves. The final 15 km is a crossing over the ice between Lake Michigan and Lake Huron.", "chapter": 45, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Gyro Zeppeli wins the stage, with Johnny Joestar second and Pocoloco third. No time is listed.", "chapter": 55, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-7", "slug": "7th-stage", "number": 7, "title": "7th Stage",
+    "from": "Mackinaw City", "to": "Philadelphia", "distance": "about 1,300 km",
+    "startChapter": 56, "endChapter": 60,
+    "winnerId": "diego-brando", "winnerName": null, "winnerChapter": 60,
+    "routeLocationIds": ["mackinaw-city", "philadelphia"],
+    "summary": [
+      { "text": "The longest stage, around Lake Erie to the Benjamin Franklin Parkway in Philadelphia.", "chapter": 56, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Diego Brando wins, ahead of Norisuke Higashikata and Pocoloco.", "chapter": 60, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-8", "slug": "8th-stage", "number": 8, "title": "8th Stage",
+    "from": "Philadelphia", "to": "Union Beach", "distance": "140 km",
+    "startChapter": 60, "endChapter": 91,
+    "winnerId": null, "winnerName": "Sloop John B", "winnerChapter": 91,
+    "routeLocationIds": ["philadelphia", "union-beach"],
+    "summary": [
+      { "text": "Through the fields of New Jersey, then by boat across Raritan Bay. One death is recorded. Most of the story's climax unfolds during this short stage.", "chapter": 60, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Sloop John B wins, with Diego Brando second and Norisuke Higashikata third, as recorded in the race results.", "chapter": 91, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  },
+  {
+    "id": "stage-9", "slug": "9th-stage", "number": 9, "title": "9th Stage — Final",
+    "from": "Union Beach", "to": "Trinity Church, Manhattan", "distance": null,
+    "conflict": "Sources disagree on the distance: 13 km (JoJo's Bizarre Encyclopedia) against 15 km (Japanese Wikipedia).",
+    "startChapter": 91, "endChapter": 94,
+    "winnerId": null, "winnerName": "Sloop John B", "winnerChapter": 94,
+    "routeLocationIds": ["union-beach", "coney-island", "brooklyn-bridge", "trinity-church"],
+    "summary": [
+      { "text": "Riders leave their escort boats one by one at Coney Island and ride north, over the Brooklyn Bridge into Manhattan, to the finish in front of Trinity Church.", "chapter": 91, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
+      { "text": "Sloop John B wins the final stage, with Pocoloco second and Norisuke Higashikata third. Pocoloco is declared overall winner of the race with 398 points.", "chapter": 94, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
+    ],
+    "sourceIds": ["jw-race", "ja-wiki-sbr"]
+  }
+]
