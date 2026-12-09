@@ -210,3 +210,14 @@ describe('Fixed (BUG-009, BUG-026): a place on a visible stage keeps its own gat
     expect(screen.getAllByText(/Straits of Mackinac/).length).toBeGreaterThan(0)
   })
 })
+
+describe('the D4C moment is not named by its abbreviation before ch. 69', () => {
+  it('its slug avoids "d4c", and the old link still lands on it', async () => {
+    expect(events.find((e) => e.id === 'ev-d4c')!.slug).not.toMatch(/d4c/i)
+    const router = renderAt('/race/moments/d4c', { maxChapter: 95 })
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Valentine's Stand" }),
+    ).toBeVisible()
+    expect(router.state.location.pathname).toBe('/race/moments/valentines-stand')
+  })
+})

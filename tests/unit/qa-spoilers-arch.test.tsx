@@ -87,7 +87,8 @@ describe('sealed dossiers leak nothing on direct URL (verified OK)', () => {
     const html = container.innerHTML
     expect(html).not.toMatch(/Valentine|Funny|ファニー|D4C|Dirty Deeds/i)
     expect(container.querySelector('img')).toBeNull()
-    expect(document.title).toMatch(/^File D-004 \|/)
+    // The title is set in an effect: wait for it rather than race it.
+    await waitFor(() => expect(document.title).toMatch(/^File D-004 \|/))
   })
 
   it('at chapter 20 no attribute or text on /dossiers names Lucy or Valentine', async () => {

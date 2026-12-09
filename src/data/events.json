@@ -91,7 +91,7 @@
     "sourceIds": ["jw-corpse", "jw-tusk"]
   },
   {
-    "id": "ev-d4c", "slug": "d4c", "title": "Valentine's Stand",
+    "id": "ev-d4c", "slug": "valentines-stand", "title": "Valentine's Stand",
     "chapter": 61, "stageId": "stage-8", "locationId": null,
     "characterIds": ["funny-valentine"],
     "summary": "Valentine's Stand is first shown: it carries him between parallel worlds.",

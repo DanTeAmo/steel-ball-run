@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { getCharacter, resolve } from '../data'
 import { getMomentBySlug, moments, placementNote } from '../features/race/moments'
 import { useSpoilers } from '../features/spoilers/useSpoilers'
@@ -11,14 +11,22 @@ import NotFoundPage from './NotFoundPage'
 
 const url = (p: string) => `${import.meta.env.BASE_URL}${p}`
 
+/**
+ * Old slugs that still arrive by link. "d4c" became "valentines-stand": the abbreviation is first
+ * used in ch. 69, after the moment opens (ch. 61).
+ */
+const RENAMED: Record<string, string> = { d4c: 'valentines-stand' }
+
 /** A short article for one key moment of the race, assembled from verified records only. */
 export default function MomentPage() {
   const { slug = '' } = useParams()
   const m = getMomentBySlug(slug)
+  const renamed = RENAMED[slug]
   const { canSee, reveal } = useSpoilers()
   const open = m ? canSee(m.event.chapter, `event:${m.event.id}`) : false
   useDocumentTitle(m ? (open ? m.event.title : 'Sealed moment') : 'Moment not found')
 
+  if (renamed) return <Navigate to={`/race/moments/${renamed}`} replace />
   if (!m) return <NotFoundPage what="moment" />
 
   if (!open) {

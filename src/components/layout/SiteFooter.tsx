@@ -32,6 +32,9 @@ export function SiteFooter() {
             and published by Shueisha. All characters, story elements and artwork belong to their
             rights holders. This archive is not affiliated with or endorsed by them.
           </p>
+          <p className="catalog max-w-[52ch]">
+            <em>Steel Ball Run</em> © Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha.
+          </p>
           <div className="grid gap-8 sm:grid-cols-2">
             <nav aria-label="Footer">
               <p className="label !text-ink/60">Sections</p>

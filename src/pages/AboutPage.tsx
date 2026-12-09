@@ -94,7 +94,13 @@ export default function AboutPage() {
             Character images are Hirohiko Araki&rsquo;s own artwork from <em>Steel Ball Run</em>,
             reproduced here as fan material without a licence; all rights remain with their owners.
             Printed chapter titles that would spoil a file have been cropped out. The archive never
-            invents likenesses. Every other graphic on the site is original.
+            invents likenesses. The photographs and maps are public domain or openly licensed and
+            are credited below; every other graphic on the site is original.
+          </p>
+          <p className="catalog" id="copyright">
+            <em>Steel Ball Run</em> artwork © Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha.
+            All rights reserved. No licence has been granted for its use here; it will be removed at
+            the request of the rights holders.
           </p>
         </div>
         <aside className="space-y-4 lg:col-span-4 lg:col-start-9">

@@ -19,7 +19,7 @@ const errors = validateArchive({
 })
 
 // Asset register (SR-4): every deployed file under public/assets is credited in assets.json, and
-// every published literal path exists with the exact case. Card-size portrait copies
+// every published literal path exists with the exact case. Smaller portrait copies (-480, -800)
 // (scripts/portrait-variants.mjs) are credited through their original.
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
 const walk = (dir) =>
@@ -47,7 +47,7 @@ for (const a of assets) {
 const res = assets.map((a) => pattern(a.path))
 for (const f of walk(join(publicDir, 'assets'))) {
   const rel = relative(publicDir, f).split(sep).join('/')
-  if (!res.some((r) => r.test(rel) || r.test(rel.replace(/-480\.webp$/, '.webp'))))
+  if (!res.some((r) => r.test(rel) || r.test(rel.replace(/-(480|800)\.webp$/, '.webp'))))
     errors.push(`public/${rel}: deployed but not recorded in assets.json`)
 }
 

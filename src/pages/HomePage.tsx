@@ -366,7 +366,7 @@ export default function HomePage() {
                         className="absolute inset-0 h-full transition-transform duration-700 group-hover:scale-105"
                         style={{ background: t.plate }}
                         eager
-                        sizes="(min-width: 768px) 20vw, 50vw"
+                        sizes="(min-width: 768px) 20vw, 60vw"
                       />
                       <span className="poster vertical absolute top-4 left-[12%] z-10 text-[clamp(2rem,3.4vw,3.6rem)] [text-shadow:3px_3px_0_rgba(0,0,0,.35)] max-md:[writing-mode:horizontal-tb] max-md:top-auto max-md:bottom-3">
                         {c.name}

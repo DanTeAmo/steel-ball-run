@@ -18,7 +18,9 @@ export function Portrait({
   fit = 'cover',
   position = 'center top',
   eager,
-  sizes = '(min-width: 1024px) 50vw, 100vw',
+  // Narrow screens ask for 60vw: at 2.6–3× density that caps the art near 1.6×, which keeps
+  // phones on the 800 px copy (a deliberate weight-for-sharpness trade on halftone art).
+  sizes = '(min-width: 1024px) 50vw, 60vw',
 }: {
   character: Character
   size?: 'sm' | 'lg'
@@ -59,7 +61,10 @@ export function Portrait({
     >
       <img
         src={url(character.portrait)}
-        srcSet={`${url(character.portrait.replace(/\.webp$/, '-480.webp'))} 480w, ${url(character.portrait)} 1000w`}
+        srcSet={[480, 800]
+          .map((w) => `${url(character.portrait!.replace(/\.webp$/, `-${w}.webp`))} ${w}w`)
+          .concat(`${url(character.portrait)} 1000w`)
+          .join(', ')}
         sizes={sizes}
         alt={`${character.name}, artwork by Hirohiko Araki`}
         loading={eager ? 'eager' : 'lazy'}
