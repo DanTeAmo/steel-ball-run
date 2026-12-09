@@ -62,6 +62,18 @@ The red route and the stars are drawn by the archive; the series' own logo is no
 
 No image in this table depicts the manga or its characters. The period photographs are context, and their captions say so.
 
+## 3D model (fan work — review before public release)
+
+| File | What | Made by | License | Used for |
+|---|---|---|---|---|
+| `models/steel-ball/steel-ball.glb` (5.7 MB) | Gyro Zeppeli's steel ball: one mesh `SteelBall`, 51,672 triangles, radius 1 centred on the origin; one PBR material (olive metallic enamel and ink) with a 3072×2048 colour atlas and a 256 px tiling normal map | DanTeAmo, 2026. Procedural model (generator `assets-src/models/steel-ball/generate.py`, no source mesh or external textures). Design after the ball in Hirohiko Araki's *Steel Ball Run* | Model © 2026 DanTeAmo, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): credit DanTeAmo, non-commercial use only. The licence covers the mesh, textures and generator, not the ball's design, which is Araki's (© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha), used as fan material | The Spin, experiment 02 |
+
+The original GLB, its generator and the supplier's notes live in `assets-src/models/steel-ball/`
+(not deployed). The served file is the same model repacked by `node scripts/pack-steel-ball.mjs`:
+both images become lossless WebP (`EXT_texture_webp`), checked pixel by pixel; geometry, UVs,
+vertex colours and material values are copied byte for byte. The studio light field in
+`src/features/spin/studio.ts` comes with the model (`studio.js`), stored as half floats.
+
 ## Replacing character art
 
 Put a new file in `public/assets/characters/`, set `portrait` in `src/data/characters.json`, and update the

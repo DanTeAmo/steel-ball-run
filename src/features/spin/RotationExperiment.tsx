@@ -3,7 +3,7 @@ import { ControlGroup, Reading, Segmented, Slider, Toggle } from '../../componen
 import { useInView } from '../../hooks/motion'
 import { hasWebGL } from '../../utils/webgl'
 import { MoireRings } from '../../components/graphics/OpArt'
-import type { AxisKey, RotationScene, SceneParams } from './RotationScene'
+import type { AxisKey, RotationScene, SceneParams, Telemetry } from './RotationScene'
 
 const DEFAULTS: SceneParams = {
   omega: 2,
@@ -19,7 +19,7 @@ export function RotationExperiment() {
   const host = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<RotationScene | null>(null)
   const [p, setP] = useState<SceneParams>(DEFAULTS)
-  const [tele, setTele] = useState({ angle: 0, rPerp: 0 })
+  const [tele, setTele] = useState<Telemetry>({ angle: 0, rPerp: 0, model: 'loading' })
   const [failed, setFailed] = useState(() => !hasWebGL())
   const inView = useInView(host)
   const set = <K extends keyof SceneParams>(k: K, v: SceneParams[K]) =>
@@ -55,7 +55,7 @@ export function RotationExperiment() {
   useEffect(() => {
     const id = window.setInterval(() => {
       const t = sceneRef.current?.telemetry
-      if (t) setTele({ angle: t.angle, rPerp: t.rPerp })
+      if (t) setTele({ angle: t.angle, rPerp: t.rPerp, model: t.model })
     }, 100)
     return () => window.clearInterval(id)
   }, [])
@@ -86,6 +86,16 @@ export function RotationExperiment() {
               {/* Op-art field behind the transparent WebGL canvas */}
               <MoireRings className="absolute top-1/2 left-1/2 -z-10 aspect-square w-[120%] -translate-x-1/2 -translate-y-1/2 opacity-[0.22]" />
               <div ref={host} className="absolute inset-0 touch-none" />
+              {tele.model !== 'ready' && (
+                <p
+                  role="status"
+                  className="catalog pointer-events-none absolute top-2 right-3 bg-ink px-2 text-lime"
+                >
+                  {tele.model === 'loading'
+                    ? 'loading the steel ball…'
+                    : 'model unavailable: plain sphere shown'}
+                </p>
+              )}
             </>
           )}
           <p className="catalog pointer-events-none absolute bottom-2 left-3 bg-ink px-2 text-lime">

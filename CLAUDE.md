@@ -29,6 +29,7 @@ Sections: **The Race** (MapLibre map), **The Dossiers** (characters + Cytoscape 
 - Heavy libs are code-split: MapLibre (`features/race/RaceMap`, worker via `setWorkerUrl`), Cytoscape (`RelationshipGraph`), Three.js (`RotationScene`, imperative class with full `dispose()`), GSAP (dynamic import on home only).
 - `maplibre-gl.css` is unlayered and beats Tailwind utilities — style map containers via wrappers.
 - The Race defaults to the 1890 map (`AntiqueMap`): a public-domain Rand McNally 1886 scan, georeferenced in `data/geo/antique-map.json` (polynomial fit in `georef.ts`), with the route as a Catmull–Rom curve and event stars from `features/race/moments.ts`. `?map=modern` switches to MapLibre. Never place an event without `locationId`/`routePlacement` on the route. Moment articles live at `/race/moments/:slug`.
+- Experiment 02 loads Gyro's steel ball from `public/assets/models/steel-ball/steel-ball.glb` (GLTFLoader, inside `RotationScene`) and lights it with `studio.ts`. Do not edit the GLB by hand: change `assets-src/models/steel-ball/` and run `node scripts/pack-steel-ball.mjs` (lossless WebP repack). The body frame, marker and telemetry are independent of the model's display pose.
 - `scripts/optimize-images.mjs` skips `assets-src/characters` and `assets-src/maps`: those are hand-prepared (spoiler crops, two map resolutions). Regenerate them by hand only.
 - WebGL absent → SVG map (`ArchiveMapSvg`) / text fallback. Widgets that can throw sit in `ErrorBoundary`.
 

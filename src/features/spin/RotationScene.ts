@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { steelStudio } from './studio'
 
 export type AxisKey = 'x' | 'y' | 'z' | 'oblique'
 
@@ -21,10 +22,19 @@ export interface SceneParams {
   showTrail: boolean
 }
 
+export type ModelStatus = 'loading' | 'ready' | 'error'
+
 export interface Telemetry {
   angle: number // total rotation, rad
   rPerp: number // marker's distance from the axis (sphere radius = 1)
+  model: ModelStatus
 }
+
+/** Gyro's steel ball: radius 1, centred on the origin, hexagon axis along +Z (see ASSETS.md). */
+const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/steel-ball/steel-ball.glb`
+/** Camera the model's author lit it for, and the display pose that matches their renders. */
+const HOME_CAMERA = new THREE.Vector3(2.6, 1.7, 3.4)
+const MODEL_POSE = new THREE.Euler(-0.15, -0.34, 0, 'ZXY')
 
 const TRAIL = 720
 /** Marker sits on the sphere at latitude 35°, longitude 20° of the body frame. */
@@ -44,20 +54,25 @@ export class RotationScene {
   private camera: THREE.PerspectiveCamera
   private controls: OrbitControls
   private body = new THREE.Group()
-  private sphereMat: THREE.MeshStandardMaterial
+  private sphere: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
   private trail: THREE.Line
   private trailPositions = new Float32Array(TRAIL * 3)
   private trailCount = 0
   private axisLine: THREE.Line
   private axesGroup = new THREE.Group()
   private marker: THREE.Mesh
-  private clock = new THREE.Clock()
+  private timer = new THREE.Timer()
+  private disposed = false
+  /** Orientation of the home camera, used to align the light field and the model's pose. */
+  private homeView = new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().lookAt(HOME_CAMERA, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)),
+  )
   private raf = 0
   private running = false
   private disposables: { dispose: () => void }[] = []
   private params: SceneParams
   private ro: ResizeObserver
-  telemetry: Telemetry = { angle: 0, rPerp: 0 }
+  telemetry: Telemetry = { angle: 0, rPerp: 0, model: 'loading' }
 
   constructor(
     private host: HTMLElement,
@@ -72,16 +87,22 @@ export class RotationScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.setClearColor(0x000000, 0)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.13
     host.appendChild(this.renderer.domElement)
     this.renderer.domElement.setAttribute('aria-hidden', 'true')
 
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
-    this.camera.position.set(2.6, 1.7, 3.4)
+    this.camera.position.copy(HOME_CAMERA)
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer)
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environment = env
-    this.disposables.push(env, pmrem)
+    // Studio light field, turned so its key light sits where the author placed it relative to
+    // the home camera. It stays fixed in the world: orbiting moves the highlights naturally.
+    const env = steelStudio(this.renderer)
+    this.scene.environment = env.texture
+    this.scene.environmentRotation.setFromQuaternion(this.homeView)
+    this.disposables.push(env)
+    this.timer.connect(document)
+    this.disposables.push(this.timer)
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
@@ -90,46 +111,19 @@ export class RotationScene {
     this.controls.maxDistance = 9
     this.controls.addEventListener('change', () => this.renderOnce())
 
-    // --- The ball: a faceted steel sphere with engraved meridians and a gilt equator. ---
-    const sphereGeo = new THREE.IcosahedronGeometry(1, 5)
-    this.sphereMat = new THREE.MeshStandardMaterial({
-      color: 0xb8b1a2,
-      metalness: 0.9,
-      roughness: 0.38,
-      flatShading: false,
-    })
-    const sphere = new THREE.Mesh(sphereGeo, this.sphereMat)
-    this.body.add(sphere)
-    this.disposables.push(sphereGeo, this.sphereMat)
-
-    const engraving = new THREE.LineBasicMaterial({
-      color: 0x2a2722,
-      transparent: true,
-      opacity: 0.55,
-    })
-    const gilt = new THREE.LineBasicMaterial({ color: 0xad8c55 })
-    this.disposables.push(engraving, gilt)
-    const ring = (r: number, y: number, mat: THREE.Material, rotX = 0, rotZ = 0) => {
-      const pts = Array.from({ length: 129 }, (_, i) => {
-        const a = (i / 128) * Math.PI * 2
-        return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)
-      })
-      const g = new THREE.BufferGeometry().setFromPoints(pts)
-      this.disposables.push(g)
-      const l = new THREE.Line(g, mat)
-      l.rotation.set(rotX, 0, rotZ)
-      this.body.add(l)
-    }
-    const R = 1.004
-    ring(R, 0, gilt) // equator
-    for (const lat of [-60, -30, 30, 60]) {
-      const phi = THREE.MathUtils.degToRad(lat)
-      ring(R * Math.cos(phi), R * Math.sin(phi), engraving)
-    }
-    for (let k = 0; k < 6; k++) ring(R, 0, engraving, Math.PI / 2, (k * Math.PI) / 6) // meridians
+    // --- The ball. A plain sphere in the model's base colour holds its place while the GLB
+    // loads (or if it fails); the model then takes over the same mesh and material. ---
+    const placeholder = new THREE.SphereGeometry(1, 48, 32)
+    this.sphere = new THREE.Mesh(
+      placeholder,
+      new THREE.MeshStandardMaterial({ color: 0x4f7a2a, metalness: 0.88, roughness: 0.3 }),
+    )
+    this.body.add(this.sphere)
+    this.disposables.push(placeholder, this.sphere.material)
+    void this.loadModel(placeholder)
 
     const markerGeo = new THREE.SphereGeometry(0.045, 16, 12)
-    const markerMat = new THREE.MeshBasicMaterial({ color: 0xb4473f })
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0xb4473f, toneMapped: false })
     this.disposables.push(markerGeo, markerMat)
     this.marker = new THREE.Mesh(markerGeo, markerMat)
     this.marker.position.copy(MARKER_LOCAL).multiplyScalar(1.01)
@@ -144,6 +138,7 @@ export class RotationScene {
       color: 0xb4473f,
       transparent: true,
       opacity: 0.85,
+      toneMapped: false,
     })
     this.trail = new THREE.Line(trailGeo, trailMat)
     this.trail.frustumCulled = false
@@ -155,7 +150,12 @@ export class RotationScene {
       new THREE.Vector3(0, -1.7, 0),
       new THREE.Vector3(0, 1.7, 0),
     ])
-    const axisMat = new THREE.LineDashedMaterial({ color: 0xe4d8bd, dashSize: 0.08, gapSize: 0.06 })
+    const axisMat = new THREE.LineDashedMaterial({
+      color: 0xe4d8bd,
+      dashSize: 0.08,
+      gapSize: 0.06,
+      toneMapped: false,
+    })
     this.axisLine = new THREE.Line(axisGeo, axisMat)
     this.axisLine.computeLineDistances()
     this.scene.add(this.axisLine)
@@ -171,13 +171,14 @@ export class RotationScene {
         new THREE.Vector3(),
         dir.clone().multiplyScalar(1.45),
       ])
-      const m = new THREE.LineBasicMaterial({ color })
+      const m = new THREE.LineBasicMaterial({ color, toneMapped: false })
       this.axesGroup.add(new THREE.Line(g, m))
       this.disposables.push(g, m)
     }
     const grid = new THREE.PolarGridHelper(1.6, 12, 6, 64, 0x3a3630, 0x2a2722)
     grid.position.y = -1.25
     this.axesGroup.add(grid)
+    ;(grid.material as THREE.Material).toneMapped = false
     this.disposables.push(grid.geometry, grid.material as THREE.Material)
     this.scene.add(this.axesGroup)
 
@@ -185,6 +186,55 @@ export class RotationScene {
     this.ro.observe(host)
     this.resize()
     this.apply(params, true)
+  }
+
+  private async loadModel(placeholder: THREE.BufferGeometry) {
+    try {
+      const { scene } = await new GLTFLoader().loadAsync(MODEL_URL)
+      const mesh = scene.getObjectByName('SteelBall')
+      if (!(mesh instanceof THREE.Mesh) || !(mesh.material instanceof THREE.MeshStandardMaterial))
+        throw new Error('Expected the SteelBall mesh with its PBR material')
+      const geometry = mesh.geometry as THREE.BufferGeometry
+      const material = mesh.material
+      const textures = [material.map, material.normalMap].filter((t) => t !== null)
+      if (this.disposed) {
+        geometry.dispose()
+        material.dispose()
+        for (const t of textures) t.dispose()
+        return
+      }
+      // Rotate about the geometric centre: the file is authored centred, but re-centre on the
+      // bounding box anyway so a re-export can never make the ball wobble on its axis.
+      geometry.computeBoundingBox()
+      const centre = geometry.boundingBox!.getCenter(new THREE.Vector3())
+      if (centre.lengthSq() > 1e-10) geometry.translate(-centre.x, -centre.y, -centre.z)
+      const maxAniso = this.renderer.capabilities.getMaxAnisotropy()
+      for (const t of textures) {
+        t.anisotropy = Math.min(8, maxAniso)
+        t.needsUpdate = true
+      }
+      // Swap into the existing mesh, keep the file's material as is (colour, maps, PBR values).
+      const old = this.sphere.material
+      material.wireframe = this.params.wireframe
+      this.sphere.geometry = geometry
+      this.sphere.material = material
+      // Display pose only: the body frame, the marker and the telemetry are unchanged.
+      this.sphere.quaternion
+        .copy(this.homeView)
+        .multiply(new THREE.Quaternion().setFromEuler(MODEL_POSE))
+      old.dispose()
+      placeholder.dispose()
+      this.disposables.push(geometry, material, ...textures)
+      // Upload the 3k texture now rather than stalling the first animated frame.
+      this.renderer.compile(this.scene, this.camera)
+      for (const t of textures) this.renderer.initTexture(t)
+      this.telemetry.model = 'ready'
+      this.renderOnce()
+    } catch (error) {
+      if (this.disposed) return
+      this.telemetry.model = 'error'
+      console.error('Steel ball model failed to load; showing a plain sphere instead.', error)
+    }
   }
 
   private resize() {
@@ -207,7 +257,7 @@ export class RotationScene {
       this.axisLine.quaternion.copy(q)
       this.clearTrail()
     }
-    this.sphereMat.wireframe = p.wireframe
+    this.sphere.material.wireframe = p.wireframe
     this.axesGroup.visible = p.showAxes
     this.axisLine.visible = p.showAxes
     this.trail.visible = p.showTrail
@@ -224,7 +274,7 @@ export class RotationScene {
   reset() {
     this.body.quaternion.identity()
     this.telemetry.angle = 0
-    this.camera.position.set(2.6, 1.7, 3.4)
+    this.camera.position.copy(HOME_CAMERA)
     this.controls.target.set(0, 0, 0)
     this.controls.update()
     this.clearTrail()
@@ -236,7 +286,7 @@ export class RotationScene {
     if (on === this.running) return
     this.running = on
     if (on) {
-      this.clock.getDelta()
+      this.timer.reset()
       this.loop()
     } else cancelAnimationFrame(this.raf)
   }
@@ -244,7 +294,7 @@ export class RotationScene {
   private loop = () => {
     if (!this.running) return
     this.raf = requestAnimationFrame(this.loop)
-    const dt = Math.min(0.05, this.clock.getDelta())
+    const dt = Math.min(0.05, this.timer.update().getDelta())
     if (!this.params.paused && this.params.omega > 0) {
       const dAngle = this.params.omega * this.params.direction * dt
       const q = new THREE.Quaternion().setFromAxisAngle(AXES[this.params.axis], dAngle)
@@ -285,6 +335,7 @@ export class RotationScene {
   }
 
   dispose() {
+    this.disposed = true
     this.setRunning(false)
     this.ro.disconnect()
     this.controls.dispose()

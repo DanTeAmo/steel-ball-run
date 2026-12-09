@@ -268,5 +268,15 @@
     "source": "https://commons.wikimedia.org/wiki/File:Trinity_Church_LCCN2014694393.jpg",
     "license": "Public domain",
     "use": "Final standings moment"
+  },
+  {
+    "id": "model-steel-ball",
+    "path": "assets/models/steel-ball/steel-ball.glb",
+    "title": "Gyro Zeppeli's steel ball — 3D model",
+    "author": "DanTeAmo (model); Hirohiko Araki (design)",
+    "date": "2026",
+    "source": "https://github.com/DanTeAmo/steel-ball-run/tree/main/public/assets/models/steel-ball",
+    "license": "Model © 2026 DanTeAmo, CC BY-NC 4.0. Design © Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha, fan material, review before public release",
+    "use": "The Spin, experiment 02"
   }
 ]
