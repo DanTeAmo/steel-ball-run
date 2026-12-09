@@ -12,8 +12,9 @@ import { usePrefersReducedMotion } from '../hooks/motion'
 import { PHI } from '../utils/golden'
 
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`
-/** Official Araki artwork of Johnny and Gyro (see ASSETS.md). Falls back to type-only if absent. */
-const HERO_ART = 'assets/characters/johnny-and-gyro.webp'
+/** Fan-made minimalist poster, added at the owner's request (see ASSETS.md). Falls back to type-only if absent. */
+const HERO_ART = 'assets/characters/sbr-fan-poster.webp'
+const HERO_ALT = 'Minimalist fan poster: two riders on horseback beneath a giant pale silhouette'
 
 const COBALT_MAP: MapPalette = {
   line: '#f2ece0',
@@ -136,27 +137,6 @@ export default function HomePage() {
           />
         </svg>
 
-        {/* Artwork panel */}
-        <div
-          data-hero-art
-          data-depth="-0.15"
-          className="absolute top-[8%] right-[3%] bottom-[6%] w-[58%] max-lg:hidden"
-          style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0 100%)' }}
-        >
-          <div className="absolute inset-0 bg-crimson" />
-          {heroArt ? (
-            <img
-              src={asset(HERO_ART)}
-              alt="Johnny Joestar and Gyro Zeppeli, artwork by Hirohiko Araki"
-              className="absolute inset-0 h-full w-full object-cover object-top"
-              onError={() => setHeroArt(false)}
-            />
-          ) : (
-            <div className="halftone-lg absolute inset-0 text-ink/40" />
-          )}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#c92c48_0%,transparent_22%)] mix-blend-multiply" />
-        </div>
-
         {/* Vertical Japanese title (the series' official Japanese title) */}
         <p
           lang="ja"
@@ -175,43 +155,50 @@ export default function HomePage() {
             </p>
           </div>
 
-          <h1
-            id="hero-title"
-            data-depth="-0.25"
-            className="poster mt-4 text-[clamp(6rem,34vw,24rem)] leading-[0.76] lg:text-[clamp(5.5rem,21vw,24rem)]"
-            aria-label="Steel Ball Run"
-          >
-            <span className="block overflow-hidden" aria-hidden="true">
-              <span data-hero-line className="block">
-                Steel
+          <div className="relative mt-4">
+            <h1
+              id="hero-title"
+              data-depth="-0.25"
+              className="poster text-[clamp(6rem,34vw,24rem)] leading-[0.76] lg:text-[clamp(5.5rem,21vw,24rem)]"
+              aria-label="Steel Ball Run"
+            >
+              <span className="block overflow-hidden" aria-hidden="true">
+                <span data-hero-line className="block">
+                  Steel
+                </span>
               </span>
-            </span>
-            <span className="block overflow-hidden pl-[6vw]" aria-hidden="true">
-              <span
-                data-hero-line
-                className="outline-text relative z-20 block [-webkit-text-stroke-width:3px]"
+              <span className="block overflow-hidden pl-[6vw]" aria-hidden="true">
+                <span
+                  data-hero-line
+                  className="outline-text relative z-20 block [-webkit-text-stroke-width:3px]"
+                >
+                  Ball
+                </span>
+              </span>
+              <span className="relative z-20 block overflow-hidden" aria-hidden="true">
+                <span data-hero-line className="block text-crimson [text-shadow:6px_6px_0_#121116]">
+                  Run
+                </span>
+              </span>
+            </h1>
+
+            {/* Desktop: the poster hangs level with the title block, top to bottom. */}
+            {heroArt && (
+              <div
+                data-hero-art
+                data-depth="-0.15"
+                className="absolute top-0 right-10 bottom-0 aspect-[607/773] text-[clamp(5.5rem,21vw,24rem)] max-lg:hidden"
+                style={{ clipPath: 'polygon(-6% -6%, 106% -6%, 106% 106%, -6% 106%)' }}
               >
-                Ball
-              </span>
-            </span>
-            <span className="relative z-20 block overflow-hidden" aria-hidden="true">
-              <span data-hero-line className="block text-crimson [text-shadow:6px_6px_0_#121116]">
-                Run
-              </span>
-            </span>
-          </h1>
+                <PosterFrame onError={() => setHeroArt(false)} />
+              </div>
+            )}
+          </div>
 
           {/* Phone: the artwork sits between title and cover lines instead of under them. */}
           {heroArt && (
-            <div
-              className="relative mt-6 -mr-4 aspect-[4/5] border-y-[3px] border-l-[3px] border-ink shadow-[-10px_10px_0_#c92c48] sm:-mr-8 lg:hidden"
-              style={{ clipPath: 'polygon(10% 0, 100% 0, 100% 100%, 0 100%)' }}
-            >
-              <img
-                src={asset(HERO_ART)}
-                alt="Johnny Joestar and Gyro Zeppeli, artwork by Hirohiko Araki"
-                className="h-full w-full object-cover object-top"
-              />
+            <div className="relative mt-10 aspect-[607/773] w-[calc(100%-12px)] self-end sm:mx-auto sm:w-[70%] sm:self-auto lg:hidden">
+              <PosterFrame />
             </div>
           )}
           <div className="mt-auto grid gap-6 pt-8 lg:w-[44%]" data-hero-fade>
@@ -461,5 +448,25 @@ function GoldenRings({ className }: { className?: string }) {
         />
       ))}
     </svg>
+  )
+}
+
+/**
+ * The cover poster as a pinned print: ivory mat, ink rule, hard shadow, and a catalogue tab that
+ * credits it honestly as fan work.
+ */
+function PosterFrame({ onError }: { onError?: () => void }) {
+  return (
+    <figure className="absolute inset-0 m-0 border-[3px] border-ink bg-ivory p-[clamp(6px,0.8vw,12px)] shadow-[-12px_12px_0_#121116]">
+      <img
+        src={asset(HERO_ART)}
+        alt={HERO_ALT}
+        className="h-full w-full border-2 border-ink bg-[#ac3534] object-cover object-top"
+        onError={onError}
+      />
+      <figcaption className="absolute -top-[3px] right-[clamp(10px,1.6vw,24px)] -translate-y-full bg-ink px-2 py-1 font-mono text-[11px] tracking-[0.12em] text-lime uppercase">
+        Fan poster · artist unknown
+      </figcaption>
+    </figure>
   )
 }

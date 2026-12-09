@@ -16,10 +16,19 @@ the right SBR character; details and alternatives are in [`docs/character-art-ma
 |---|---|---|---|---|
 | `characters/johnny-joestar.webp` | Johnny Joestar | [SBR Vol. 19 cover](https://jojowiki.com/File:JumpComicsSBR19.png) | resized | Dossier D-001, home |
 | `characters/gyro-zeppeli.webp` | Gyro Zeppeli | [SBR Vol. 18 cover](https://jojowiki.com/File:JumpComicsSBR18.png) | resized | Dossier D-002, home |
-| `characters/johnny-and-gyro.webp` | Johnny and Gyro | [Series title page, WSJ 2004 No. 10](https://jojowiki.com/File:WSJ2004No10.png) | bottom © strip cropped | Home cover |
+| `characters/johnny-and-gyro.webp` | Johnny and Gyro | [Series title page, WSJ 2004 No. 10](https://jojowiki.com/File:WSJ2004No10.png) | bottom © strip cropped | Former home cover (file kept) |
 | `characters/diego-brando.webp` | Diego Brando | [Chapter 68 colour page](https://jojowiki.com/File:SBR_Chapter_68.jpg) | cropped: removes the printed chapter title (a spoiler) and a background face | Dossier D-003, home |
 | `characters/funny-valentine.webp` | Funny Valentine | [Chapter 72 figure, background removed](https://jojowiki.com/File:Valentine_Normal_Infobox_Manga.png) | resized; colouring appears to be the digital colour edition | Dossier D-004, home |
 | `characters/lucy-steel.webp` | Lucy Steel | [SBR Vol. 20 cover](https://jojowiki.com/File:JumpComicsSBR20.png) | resized | Dossier D-005, home |
+
+### Fan artwork (not by Araki)
+
+| File | Depicts | Source | Edits | Used for |
+|---|---|---|---|---|
+| `characters/sbr-fan-poster.webp` | Minimalist fan poster: two riders under a giant pale silhouette, names of Johnny, Gyro, Diego and Valentine | Supplied by the site owner (original `assets-src/characters/sbr-fan-poster.jpg`); artist and source unknown | paper margin and bottom "STEEL BALL RUN" band cropped | Home cover |
+
+Added at the owner's request as an exception to the official-art-only rule. The artist is unknown: find and credit
+them (or replace the file) before public release.
 
 The chapter 49 colour page of Lucy was downloaded but not used: its printed title names another Stand, and the
 scene may show her in disguise (chapters 48–50), which would spoil the dossier at chapter 36.

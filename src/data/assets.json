@@ -20,6 +20,16 @@
     "use": "Dossier D-002, home"
   },
   {
+    "id": "art-fan-poster",
+    "path": "assets/characters/sbr-fan-poster.webp",
+    "title": "Steel Ball Run — minimalist fan poster (paper margin and bottom title band cropped)",
+    "author": "Unknown fan artist (not Hirohiko Araki)",
+    "date": "unknown",
+    "source": "Supplied by the site owner; original source unknown",
+    "license": "Unknown. Fan artwork based on © Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: find and credit the artist before public release",
+    "use": "Home cover"
+  },
+  {
     "id": "art-duo",
     "path": "assets/characters/johnny-and-gyro.webp",
     "title": "Johnny and Gyro — series title page, Weekly Shōnen Jump 2004 No. 10 (bottom strip cropped)",
@@ -27,7 +37,7 @@
     "date": "2004–2011",
     "source": "https://jojowiki.com/File:WSJ2004No10.png",
     "license": "© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha. Not licensed: used as fan material, review before public release",
-    "use": "Home cover"
+    "use": "Former home cover (file kept)"
   },
   {
     "id": "art-diego",
