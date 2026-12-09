@@ -1,6 +1,6 @@
 # Fix plan (prioritised, dependency-aware)
 
-Nothing here has been applied. The audit made no change to `src/`. Each step lists files, the change, the tests to flip from `fails` to normal, what could break, and how to check it.
+Status: Waves 1–4 applied (see BUGS.md statuses). Still open: verification on a Vercel preview (step 9) and the legal items. Each step lists files, the change, the tests to flip from `fails` to normal, what could break, and how to check it.
 
 ## Wave 1 — P0 spoiler leaks (before any further promotion of the site)
 **1. BUG-001 dossier sources**

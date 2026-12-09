@@ -1,5 +1,28 @@
 import { useId, type ReactNode } from 'react'
 
+/**
+ * Keeps lowercase Greek letters lowercase inside uppercase labels: ω, φ and θ are different
+ * symbols from Ω, Φ and Θ, so `text-transform: uppercase` must not touch them.
+ */
+export function Greek({ children: text }: { children: string }): ReactNode {
+  const parts = text.split(/([α-ω])/u)
+  if (parts.length === 1) return text
+  // One wrapper, so a flex parent (buttons) sees a single item and the name stays "Golden (φ)".
+  return (
+    <span>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <span key={i} className="normal-case">
+            {p}
+          </span>
+        ) : (
+          p
+        ),
+      )}
+    </span>
+  )
+}
+
 interface SliderProps {
   label: string
   value: number
@@ -17,7 +40,9 @@ export function Slider({ label, value, min, max, step, onChange, format, disable
   return (
     <div className={disabled ? 'opacity-40' : undefined}>
       <label htmlFor={id} className="flex items-baseline justify-between gap-3">
-        <span className="label">{label}</span>
+        <span className="label">
+          <Greek>{label}</Greek>
+        </span>
         <output htmlFor={id} className="catalog tabular-nums">
           {shown}
         </output>
@@ -73,7 +98,9 @@ export function Segmented<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="label">{label}</legend>
+      <legend className="label">
+        <Greek>{label}</Greek>
+      </legend>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {options.map((o) => (
           <button
@@ -83,7 +110,7 @@ export function Segmented<T extends string>({
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
           >
-            {o.label}
+            <Greek>{o.label}</Greek>
           </button>
         ))}
       </div>
@@ -104,7 +131,9 @@ export function ControlGroup({ title, children }: { title: string; children: Rea
 export function Reading({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-1">
-      <dt className="label">{label}</dt>
+      <dt className="label">
+        <Greek>{label}</Greek>
+      </dt>
       <dd className="catalog text-right tabular-nums">{value}</dd>
     </div>
   )

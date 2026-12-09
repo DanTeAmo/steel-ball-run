@@ -75,7 +75,7 @@ export default function SpinPage() {
               geometry and mechanics you can handle.
             </p>
             <p className="justify-self-end text-right">
-              <span className="poster block text-[clamp(5rem,10vw,10rem)] leading-none text-lime">
+              <span className="poster block text-[clamp(5rem,10vw,10rem)] leading-none text-lime normal-case">
                 φ
               </span>
               <span className="font-mono text-lg">= {PHI.toFixed(12)}…</span>

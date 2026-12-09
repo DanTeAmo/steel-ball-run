@@ -7,7 +7,9 @@ export function usePersistedState<T>(key: string, initial: T) {
       const raw = window.localStorage.getItem(key)
       if (raw === null) return initial
       const parsed: unknown = JSON.parse(raw)
-      if (typeof initial === 'object' && initial !== null) {
+      // A null default has no type to check against: take any stored value.
+      if (initial === null) return parsed as T
+      if (typeof initial === 'object') {
         return typeof parsed === 'object' && parsed !== null ? { ...initial, ...parsed } : initial
       }
       return typeof parsed === typeof initial ? (parsed as T) : initial

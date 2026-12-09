@@ -44,7 +44,10 @@ export function useProgress(max: number, rate: number, active: boolean) {
   const [raw, setRaw] = useState(max)
   const [playing, setPlaying] = useState(false)
   const valueRef = useRef(max)
-  const value = Math.min(raw, max) // clamp when max shrinks (e.g. fewer iterations)
+  // A finished construction follows `max` (e.g. more iterations draw at once); a paused one is
+  // clamped when `max` shrinks.
+  const [atEnd, setAtEnd] = useState(true)
+  const value = atEnd ? max : Math.min(raw, max)
 
   useEffect(() => {
     if (!playing || !active) return
@@ -56,8 +59,10 @@ export function useProgress(max: number, rate: number, active: boolean) {
       const next = Math.min(max, valueRef.current + dt * rate)
       valueRef.current = next
       setRaw(next)
-      if (next >= max) setPlaying(false)
-      else raf = requestAnimationFrame(tick)
+      if (next >= max) {
+        setPlaying(false)
+        setAtEnd(true)
+      } else raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
@@ -75,16 +80,19 @@ export function useProgress(max: number, rate: number, active: boolean) {
     play: () => {
       if (reduced) {
         jump(max)
+        setAtEnd(true)
         return
       }
       if (value >= max) jump(0)
       else valueRef.current = value
+      setAtEnd(false)
       setPlaying(true)
     },
     pause: () => setPlaying(false),
     reset: () => {
       setPlaying(false)
       jump(max)
+      setAtEnd(true)
     },
     complete: value >= max,
   }

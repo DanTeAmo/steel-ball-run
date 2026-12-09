@@ -222,7 +222,7 @@ export function DossierHero({ character: c, size, as: H = 'h2', index }: Props) 
             <H
               aria-label={c.name}
               className={`poster vertical rotate-180 ${big} leading-[0.8] max-md:[writing-mode:horizontal-tb] max-md:rotate-0`}
-              style={{ color: t.accent }}
+              style={{ color: t.title ?? t.accent }}
             >
               {c.name}
             </H>

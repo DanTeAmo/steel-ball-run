@@ -1,5 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { isChapterVisible, loadSettings, saveSettings, type SpoilerSettings } from './spoilerStore'
+import {
+  isChapterVisible,
+  loadSettings,
+  saveSettings,
+  STORAGE_KEY,
+  type SpoilerSettings,
+} from './spoilerStore'
 
 export interface SpoilerApi {
   settings: SpoilerSettings
@@ -27,6 +33,17 @@ export function SpoilerProvider({
   const [panelOpen, setPanelOpen] = useState(false)
 
   useEffect(() => saveSettings(settings), [settings])
+  // Another tab changed the settings: adopt them, so this tab never writes a stale copy back.
+  // An unchanged value keeps the same object, which stops the two tabs echoing each other.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY && e.key !== null) return
+      const next = loadSettings()
+      setSettings((s) => (JSON.stringify(s) === JSON.stringify(next) ? s : next))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   const setEnabled = useCallback(
     (enabled: boolean) => setSettings((s) => ({ ...s, enabled, configured: true })),

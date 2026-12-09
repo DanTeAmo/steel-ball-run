@@ -173,7 +173,7 @@ export function RelationshipNetwork() {
           </div>
         ) : selectedNode ? (
           <div className="panel-in border-t-2 border-blood pt-4">
-            <p className="catalog text-dust">{selectedNode.archiveNo}</p>
+            <p className="catalog text-dust-light">{selectedNode.archiveNo}</p>
             <h3 className="mt-1 text-3xl leading-tight">{selectedNode.name}</h3>
             <p className="mt-1 text-sm italic">{selectedNode.roleLabel}</p>
             <Link to={`/dossiers/${selectedNode.slug}`} className="btn btn-primary mt-4">
@@ -181,7 +181,7 @@ export function RelationshipNetwork() {
             </Link>
           </div>
         ) : (
-          <p className="border-t pt-4 rule text-sm text-dust">
+          <p className="border-t pt-4 rule text-sm text-dust-light">
             Select a name to highlight its connections, or a line to read what links two people.
           </p>
         )}
@@ -201,14 +201,14 @@ export function RelationshipNetwork() {
                 }}
               >
                 {getCharacter(r.source)?.name} — {getCharacter(r.target)?.name}
-                <span className="block text-xs text-dust">
+                <span className="block text-xs text-dust-light">
                   {RELATIONSHIP_STYLE[r.type].label}: {r.label}
                 </span>
               </button>
             </li>
           ))}
           {listed.length === 0 && (
-            <li className="py-2 text-dust">None at your reading progress.</li>
+            <li className="py-2 text-dust-light">None at your reading progress.</li>
           )}
         </ul>
       </aside>

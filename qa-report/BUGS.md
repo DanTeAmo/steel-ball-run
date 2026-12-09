@@ -11,29 +11,29 @@ Severity S0–S4 and priority P0–P3 are defined in the audit brief. In this pr
 | BUG-001 | ~~Dossier source list names sealed abilities (all five dossiers)~~ **fixed** | Dossiers / spoilers | S1 | P0 |
 | BUG-025 | ~~Visible story texts describe events from later chapters~~ **fixed** | Data / spoilers | S1 | P0 |
 | BUG-002 | ~~"Selected stage only" bypasses the place spoiler gate~~ **fixed** | Race / spoilers | S2 | P1 |
-| BUG-003 | About page ignores reading progress | About / spoilers | S2 | P1 |
-| BUG-004 | Golden ratio: raising Iterations above 8 draws nothing new | Spin 01 | S2 | P1 |
-| BUG-005 | Rotation: controls used before the 3D scene loads are ignored (UI says paused, ball spins) | Spin 02 | S3 | P1 |
-| BUG-006 | Missing static files are served as `200 text/html` (SPA catch-all) | Deploy config | S3 | P1 |
-| BUG-007 | Spin 02 ignores `prefers-reduced-motion` | Spin 02 / a11y | S3 | P1 |
-| BUG-008 | Moment page captions withheld art with the sealed character's name | Race / spoilers | S4 | P2 |
-| BUG-009 | A place's own `chapter` gate is ignored when it lies on a visible stage route | Race / spoilers | S3 | P2 (owner decision) |
-| BUG-010 | Keyboard focus jumps to `<main>` when a stage is picked | Layout / a11y | S3 | P2 |
-| BUG-011 | Second finger flicks the ball with an unclamped, stale speed | Spin 02 | S3 | P2 |
-| BUG-012 | No cross-tab sync; a stale tab overwrites progress saved in another | Spoilers | S3 | P2 |
-| BUG-013 | `usePersistedState` drops stored values when the default is `null` (legend open state never restored) | Hooks / Race | S3 | P2 |
-| BUG-014 | Fibonacci tiling at 2 iterations is cut off by the viewBox | Spin 01 | S3 | P2 |
-| BUG-015 | Button nested inside `<summary>` (legend) | Race / a11y | S3 | P2 |
-| BUG-016 | About credit link for the cover art opens the 404 page | About | S4 | P2 |
-| BUG-017 | Scrubber width is 101.2 % → horizontal scroll at 3840 px | Race | S4 | P3 |
-| BUG-018 | Rotation render loop starts while the canvas is off-screen | Spin 02 / perf | S4 | P3 |
-| BUG-019 | "At most X % of the height" deviation figure is about 14 % too high | Spin 01 | S4 | P3 |
-| BUG-020 | Dossier event ranges show end chapters past the reader's progress | Dossiers / spoilers | S4 | P3 |
-| BUG-021 | 1890 map gets a negative or NaN scale in a box under 32 px or 0×0 | Race | S4 | P3 |
-| BUG-022 | Mixed star cluster labels sealed moments with the wrong stage and says "1 moments" (latent) | Race | S4 | P3 |
-| BUG-023 | `fibonacciConstruction().pole` is garbage (latent, unused by UI) | Spin utils | S4 | P3 |
-| BUG-024 | Uppercase labels turn ω, φ, θ into Ω, Φ, Θ (wrong maths notation) | Spin / visual | S3 | P2 |
-| BUG-026 | Stage-7 photo caption and alt text name Independence Hall before its gate | Race / spoilers | S4 | P3 |
+| BUG-003 | ~~About page ignores reading progress~~ **fixed**  | About / spoilers | S2 | P1 |
+| BUG-004 | ~~Golden ratio: raising Iterations above 8 draws nothing new~~ **fixed**  | Spin 01 | S2 | P1 |
+| BUG-005 | ~~Rotation: controls used before the 3D scene loads are ignored (UI says paused, ball spins)~~ **fixed**  | Spin 02 | S3 | P1 |
+| BUG-006 | ~~Missing static files are served as `200 text/html` (SPA catch-all)~~ **fixed**  | Deploy config | S3 | P1 |
+| BUG-007 | ~~Spin 02 ignores `prefers-reduced-motion`~~ **fixed**  | Spin 02 / a11y | S3 | P1 |
+| BUG-008 | ~~Moment page captions withheld art with the sealed character's name~~ **fixed**  | Race / spoilers | S4 | P2 |
+| BUG-009 | ~~A place's own `chapter` gate is ignored when it lies on a visible stage route~~ **fixed**  | Race / spoilers | S3 | P2 (owner decision) |
+| BUG-010 | ~~Keyboard focus jumps to `<main>` when a stage is picked~~ **fixed**  | Layout / a11y | S3 | P2 |
+| BUG-011 | ~~Second finger flicks the ball with an unclamped, stale speed~~ **fixed**  | Spin 02 | S3 | P2 |
+| BUG-012 | ~~No cross-tab sync; a stale tab overwrites progress saved in another~~ **fixed**  | Spoilers | S3 | P2 |
+| BUG-013 | ~~`usePersistedState` drops stored values when the default is `null` (legend open state never restored)~~ **fixed**  | Hooks / Race | S3 | P2 |
+| BUG-014 | ~~Fibonacci tiling at 2 iterations is cut off by the viewBox~~ **fixed**  | Spin 01 | S3 | P2 |
+| BUG-015 | ~~Button nested inside `<summary>` (legend)~~ **fixed**  | Race / a11y | S3 | P2 |
+| BUG-016 | ~~About credit link for the cover art opens the 404 page~~ **fixed**  | About | S4 | P2 |
+| BUG-017 | ~~Scrubber width is 101.2 % → horizontal scroll at 3840 px~~ **fixed**  | Race | S4 | P3 |
+| BUG-018 | ~~Rotation render loop starts while the canvas is off-screen~~ **fixed**  | Spin 02 / perf | S4 | P3 |
+| BUG-019 | ~~"At most X % of the height" deviation figure is about 14 % too high~~ **fixed**  | Spin 01 | S4 | P3 |
+| BUG-020 | ~~Dossier event ranges show end chapters past the reader's progress~~ **fixed**  | Dossiers / spoilers | S4 | P3 |
+| BUG-021 | ~~1890 map gets a negative or NaN scale in a box under 32 px or 0×0~~ **fixed**  | Race | S4 | P3 |
+| BUG-022 | ~~Mixed star cluster labels sealed moments with the wrong stage and says "1 moments" (latent)~~ **fixed**  | Race | S4 | P3 |
+| BUG-023 | ~~`fibonacciConstruction().pole` is garbage (latent, unused by UI)~~ **fixed**  | Spin utils | S4 | P3 |
+| BUG-024 | ~~Uppercase labels turn ω, φ, θ into Ω, Φ, Θ (wrong maths notation)~~ **fixed**  | Spin / visual | S3 | P2 |
+| BUG-026 | ~~Stage-7 photo caption and alt text name Independence Hall before its gate~~ **fixed**  | Race / spoilers | S4 | P3 |
 
 Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = **26**. BUG-025 and BUG-026 were found by the reviewer; BUG-002 was lowered S1→S2, BUG-005 S2→S3 and BUG-008 S3→S4 on the reviewer's arguments (see the review section). BUG-006 stays S3: the reviewer proposed S4, but it breaks `robots.txt` and turns missing-asset errors into misleading parse errors.
 
@@ -99,7 +99,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Evidence:** `logs/leakcheck.log`, `screenshots/leak-ch0_about.png`, e2e BUG-003
 - **Impact:** a visitor reading the credits sees names they haven't reached. Severity is below BUG-001 because About is a credits page that is less likely to be read mid-story.
 - **Fix (needs an owner decision):** gate rows by chapter, with one "N entries sealed" line. Attribution must stay reachable, for example behind an explicit "show all credits (spoilers)" toggle.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): About credits are gated: a source opens at the first chapter any record cites it (and not before the Stand/character/place in its title is reached); an asset opens when the names in its title are reached. Sealed rows collapse into one line with a "Show all credits (spoilers)" button. Prose no longer names Valentine, the Green Tomb, Sugar Mountain or Kansas City. Unit and e2e flipped, plus toggle and spoilers-off tests.
 
 ### BUG-004 — Golden ratio: raising Iterations above 8 draws nothing new
 - **Section:** Spin · Experiment 01 · functional
@@ -111,7 +111,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Evidence:** `logs/verify-agents.log`, `screenshots/BUG-golden-iterations.png`, e2e BUG-004, unit `qa-spin.test.ts`
 - **Fix:** when progress was complete and not playing, follow `max`, or call `prog.reset()` on change
 - **Regression risk:** low. The "Animate construction" / pause / resume flow must still work (existing e2e covers it).
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `useProgress` follows `max` once the construction is complete. Unit and e2e flipped.
 
 ### BUG-005 — Rotation: controls used before the 3D scene loads are ignored
 - **Section:** Spin · Experiment 02 · state synchronisation (race condition)
@@ -125,7 +125,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Evidence:** `scripts/verify-spinrace.mjs` output in this report, `screenshots/BUG-005-paused-but-spinning.png`, e2e BUG-005
 - **Fix:** construct with the current params (keep `p` in a ref) or call `apply(pRef.current, true)` right after construction
 - **Regression risk:** low. Check Reset and the drag-to-turn e2e.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The scene is built from the latest controls and visibility (`pRef`, `runRef`), not from DEFAULTS. Unit and e2e flipped.
 
 ### BUG-006 — Missing static files are served as `200 text/html`
 - **Section:** Deploy config (`vercel.json`, `public/_redirects`) · release
@@ -137,7 +137,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Evidence:** curl results above, e2e BUG-006, `agent-notes/security-release.md` SR-2
 - **Fix:** exclude `/assets/` (and files with an extension) from the rewrite, e.g. `"source": "/((?!assets/|.*\\.[a-z0-9]+$).*)"`
 - **Regression risk:** medium. Deep links such as `/race/7th-stage` must still rewrite; test on a Vercel preview.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `vite build.assetsDir: 'static'` separates hashed output from `public/assets`. `vercel.json` rewrites everything except `/static/`, `/assets/`, favicon and robots, so missing files 404; `vite preview` mirrors it (`staticNotFound` plugin). e2e flipped, plus a deep-link control. **Not yet verified on a Vercel preview.** `public/_redirects` (Cloudflare Pages) unchanged: its rules cannot return 404.
 
 ### BUG-007 — Spin 02 ignores `prefers-reduced-motion`
 - **Severity / priority:** S3 / P1 (breaks a CLAUDE.md rule)
@@ -146,7 +146,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** nothing in `features/spin` reads the preference. Scene starts with `paused: false` (`RotationExperiment.tsx:8-16, 35-36`).
 - **Evidence:** `logs/negative.json` › `reduced-motion`; unit `qa-spin.test.ts`
 - **Fix:** start paused when `useReducedMotion()` is true, and keep the manual controls
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): With prefers-reduced-motion the ball starts paused and a flick does not keep spinning. Unit flipped, new e2e.
 
 ### BUG-008 — Moment page captions withheld art with the sealed character's name
 - **Severity / priority:** S4 / P2 (lowered after review: the reader unsealed this moment, and its text already names the person)
@@ -155,7 +155,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `src/pages/MomentPage.tsx:101-103` renders the caption regardless of `artOk`
 - **Evidence:** `screenshots/M1-moment-caption.png`, unit `qa-data-race.test.ts`
 - **Fix:** render the caption only with the art, or use a neutral "Artwork sealed"
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The caption is rendered only with the picture. Unit flipped.
 
 ### BUG-009 — A place's own chapter gate is ignored on visible stage routes
 - **Severity / priority:** S3 / P2. Owner decision: is a stage's announced goal public?
@@ -164,7 +164,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `RacePage.tsx:82` (`viaStages.has(l.id)`) and `StagePanel.tsx:23,169-174` skip the place's `chapter`
 - **Evidence:** `screenshots/BUG-mackinac-ch45.png`, `agent-notes/race-data.md` potential #1
 - **Fix:** either honour `place.chapter` everywhere or remove the field for route places (document the decision)
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): Decision: honour `place.chapter` everywhere. A place on a visible stage stays sealed until its chapter (map markers, "Mapped places" via GatedList); a stage unsealed by hand shows all its places. New unit tests with a control.
 
 ### BUG-010 — Keyboard focus jumps to `<main>` when a stage is picked
 - **Severity / priority:** S3 / P2 (WCAG 2.4.3 Focus Order)
@@ -173,7 +173,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `src/components/layout/RootLayout.tsx:14-20` focuses `<main>` on every `pathname` change, including in-page selection where the Race page stays mounted
 - **Evidence:** `scripts/focuscheck.mjs` output, e2e BUG-010
 - **Fix:** focus `<main>` only when the top-level section changes, and move focus to the stage panel heading on selection
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `RootLayout` keeps focus when the focused control is still inside `<main>`. Unit and e2e flipped.
 
 ### BUG-011 — Second finger flicks the ball with an unclamped, stale speed
 - **Severity / priority:** S3 / P2
@@ -182,7 +182,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `src/features/spin/RotationScene.ts:328-331` sets `drag = null` on the second pointer without clearing the flick. The cap and the hold rule live only in `onPointerUp` (`:363-370`, `:401`).
 - **Evidence:** unit `qa-spin.test.ts` (`it.fails`)
 - **Fix:** clear the flick velocity (and the grabbing cursor) in the `pointers.size > 1` branch
-- **Status:** Open. Not reproduced on a real touch device.
+- **Status:** **Fixed** (Wave 2–4): A second finger zeroes the flick and resets the cursor. Unit tests flipped.. Not reproduced on a real touch device.
 
 ### BUG-012 — No cross-tab sync; a stale tab overwrites progress saved in another
 - **Severity / priority:** S3 / P2
@@ -191,7 +191,7 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `src/features/spoilers/SpoilerContext.tsx:26-29` saves the whole object and has no `storage` listener
 - **Evidence:** unit `qa-spoilers-arch.test.tsx`; browser `two-tabs`
 - **Fix:** listen for `storage` on `tca.spoilers.v1` and `setSettings(parseSettings(e.newValue))`
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `SpoilerProvider` adopts settings from a `storage` event; an equal value keeps the same object, so tabs do not echo. Unit flipped.
 
 ### BUG-013 — `usePersistedState` drops stored values when the default is `null`
 - **Severity / priority:** S3 / P2
@@ -199,66 +199,66 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `src/hooks/usePersistedState.ts:10-13`
 - **Evidence:** unit `qa-data-race.test.ts`
 - **Fix:** treat `initial === null` explicitly, or accept a validator
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): A `null` default accepts the stored value. Unit flipped.
 
 ### BUG-014 — Fibonacci tiling at 2 iterations is cut off
 - **Severity / priority:** S3 / P2
 - **Root cause:** `GoldenRatioExperiment.tsx:79` sizes the viewBox for width φ, but at n = 2 the rectangle is 2 × 1, so the second square ends at x = 1200 against a viewBox edge of ≈ 1011
 - **Evidence:** unit `qa-spin.test.ts`
 - **Fix:** viewBox width `max(PHI, c.width)`, or minimum 3 in Fibonacci mode
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The viewBox and clip use `max(φ, width)`. Unit flipped.
 
 ### BUG-015 — Button nested inside `<summary>` (legend)
 - **Severity / priority:** S3 / P2 (axe `nested-interactive`, serious)
 - **Location:** `src/pages/RacePage.tsx:354-360`. The "Hide legend" `<button>` sits inside the `<summary>`, so screen readers announce a control within a control and the summary's toggle and the button can conflict.
 - **Evidence:** `logs/sweep-chromium.json` (all `/race*` routes)
 - **Fix:** move the button out of `<summary>` (position it absolutely over it)
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The Hide-legend button sits beside `<summary>` in a shared positioned wrapper (also visible when the legend is closed). Checked by screenshot.
 
 ### BUG-016 — About credit link for the cover art opens the 404 page
 - **Severity / priority:** S4 / P2
 - **Root cause:** `AboutPage.tsx:168` uses `a.source` as `href`. For `art-cover-pointing` the value is prose ("Supplied by the site owner; publication not yet identified"), so the browser resolves it as a relative URL.
 - **Fix:** render non-URL sources as text; validate `source` in `validate.ts`
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): A non-URL `source` is printed as text. `validate-data` now checks the asset register (SR-4).
 
 ### BUG-017 — Scrubber width 101.2 % → horizontal scroll at 3840 px
 - **Severity / priority:** S4 / P3
 - **Root cause:** `src/features/race/RaceTimeline.tsx:146` sets `width: X(limit) + 1.2 %`, which is 101.2 % at `limit = 95`. At 3840×2160 the document scrolls 17 px sideways.
 - **Evidence:** `logs/sweep-chromium.json`, `screenshots/BUG-4k-overflow_race.png`
 - **Fix:** `Math.min(100, …)`
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `Math.min(100, …)`.
 
 ### BUG-018 — Rotation render loop starts while off-screen
 - **Severity / priority:** S4 / P3 (battery)
 - **Root cause:** `RotationExperiment.tsx:35-36` calls `setRunning(true)` unconditionally after the async import. The visibility effect already ran with a null ref.
 - **Fix:** start with `inView && !document.hidden` read from a ref
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): Fixed with BUG-005: the loop starts only if the canvas is visible. Unit flipped.
 
 ### BUG-019 — Arc deviation figure about 14 % too high
 - **Severity / priority:** S4 / P3
 - **Root cause:** `src/utils/golden.ts:134-147` measures to the nearest sample point instead of the nearest segment. The page shows 1.32 %; a dense reference gives 1.154 %.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): Point-to-segment distance; the unit test now requires < 2 % of the dense reference (was < 15 %).
 
 ### BUG-020 — Event ranges show end chapters past progress
 - **Severity / priority:** S4 / P3
 - **Root cause:** `CharacterPage.tsx:296` prints `ch. start–end` even when `end > maxChapter`, which hints at how long an arc lasts
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): `ChapterTag` drops an end chapter past progress everywhere (dossier events, moments, stage panel). New unit test, red without the fix.
 
 ### BUG-021 — 1890 map negative or NaN scale in a tiny box
 - **Severity / priority:** S4 / P3
 - **Root cause:** `AntiqueMap.tsx:184-212`, `mapView.ts:11`: `size.w - 32` goes negative. `clamp` allows `s = 0`, and the next zoom divides by zero.
 - **Evidence:** unit `qa-data-race.test.ts`
-- **Status:** Open (only when hidden or in a box under 32 px)
+- **Status:** **Fixed** (Wave 2–4): Home scale and minimum zoom are clamped to ≥ 1e-3. Unit flipped. (only when hidden or in a box under 32 px)
 
 ### BUG-022 — Mixed star cluster label (latent)
 - **Severity / priority:** S4 / P3
 - **Root cause:** `AntiqueMap.tsx:576` takes the stage of the cluster's first item and does not pluralise correctly. No cluster in today's data mixes stages.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The label names the sealed moments' own stages and says "1 moment". Unit flipped.
 
 ### BUG-023 — `fibonacciConstruction().pole` garbage (latent)
 - **Severity / priority:** S4 / P3
 - **Root cause:** `golden.ts:64,125-131` keeps cutting 40 times past the rectangle, so cut sizes go negative and the pole is at x ≈ 98 516 for n = 6. The UI does not use it.
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): The construction stops when the rectangle is used up. Unit flipped.
 
 ### BUG-024 — Uppercase labels turn ω, φ, θ into Ω, Φ, Θ
 - **Section:** Spin (all three experiments) and the Spin index · visual / content correctness
@@ -268,14 +268,14 @@ Severity after the independent review: S1 ×2 · S2 ×3 · S3 ×11 · S4 ×10 = 
 - **Root cause:** `.label` / `.poster` apply `text-transform: uppercase`, which maps Greek lowercase to capitals. The DOM text is correct, so accessible names are fine.
 - **Evidence:** `scripts/greek.mjs` output (list above)
 - **Fix:** wrap symbols in `<span className="normal-case">`, or add a small `<Sym>` component
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): Shared `<Greek>` keeps lowercase Greek letters lowercase in all control labels; φ on /spin and home, and the F(k+1)/F(k) caption fixed. `greek.mjs` reports no hits.
 
 ### BUG-026 — Stage-7 photo caption and alt text name Independence Hall before its gate
 - **Severity / priority:** S4 / P3 (same class as BUG-009)
 - **Found by:** independent reviewer
 - **Actual:** from ch. 56 (stage 7 opens) the stage photo's caption and `alt` say "Independence Hall", while the place and its event are gated at ch. 62
 - **Fix:** neutral caption until ch. 62, or accept it as the stage's public goal (owner decision, together with BUG-009)
-- **Status:** Open
+- **Status:** **Fixed** (Wave 2–4): Decision (with BUG-009): the stage photo caption and alt are neutral ("Stage 7, a period photograph") until the pictured place is reached. New unit test.
 
 ---
 

@@ -21,6 +21,7 @@ the right SBR character; details and alternatives are in [`docs/character-art-ma
 | `characters/diego-brando.webp` | Diego Brando | [Chapter 68 colour page](https://jojowiki.com/File:SBR_Chapter_68.jpg) | cropped: removes the printed chapter title (a spoiler) and a background face | Dossier D-003, home |
 | `characters/funny-valentine.webp` | Funny Valentine | [Chapter 72 figure, background removed](https://jojowiki.com/File:Valentine_Normal_Infobox_Manga.png) | resized; colouring appears to be the digital colour edition | Dossier D-004, home |
 | `characters/lucy-steel.webp` | Lucy Steel | [SBR Vol. 20 cover](https://jojowiki.com/File:JumpComicsSBR20.png) | resized | Dossier D-005, home |
+| `characters/<name>-480.webp` | the five dossier portraits above | same files | 480 px wide copies made by `scripts/portrait-variants.mjs` (no new crop) | small screens and home cards (`srcset`) |
 
 
 The chapter 49 colour page of Lucy was downloaded but not used: its printed title names another Stand, and the
@@ -81,8 +82,8 @@ maps at 2/3 size. Material values are unchanged. The studio light field in
 
 ## Replacing character art
 
-Put a new file in `public/assets/characters/`, set `portrait` in `src/data/characters.json`, and update the
-table above. If `portrait` is `null`, the dossier shows a labelled empty plate instead of a likeness.
+Put a new file in `public/assets/characters/`, set `portrait` in `src/data/characters.json`, run
+`node scripts/portrait-variants.mjs` (the 480 px copy), and update the table above. If `portrait` is `null`, the dossier shows a labelled empty plate instead of a likeness.
 
 ## Map data
 

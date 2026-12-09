@@ -1,0 +1,7 @@
+# The Transcontinental Archive — an unofficial fan site.
+# Pages may be indexed. Character artwork (Hirohiko Araki, not licensed) stays out of image search.
+User-agent: *
+Disallow: /assets/characters/
+
+User-agent: Googlebot-Image
+Disallow: /assets/characters/

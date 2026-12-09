@@ -80,7 +80,7 @@ describe('confirmed defects', () => {
   // usePersistedState: with `initial = null`, typeof null is "object" but the null guard sends it
   // down the primitive branch, where typeof stored boolean !== typeof null, so it is discarded.
   // RacePage's `sbr:race:legend-open` preference is therefore never restored after a reload.
-  it.fails('usePersistedState restores a stored boolean when the initial value is null', () => {
+  it('usePersistedState restores a stored boolean when the initial value is null', () => {
     localStorage.setItem('sbr:race:legend-open', 'false')
     const { result } = renderHook(() =>
       usePersistedState<boolean | null>('sbr:race:legend-open', null),
@@ -109,7 +109,7 @@ describe('confirmed defects', () => {
 
   // MomentPage hides the picture of a character whose dossier is still sealed, but the
   // <figcaption> still prints m.art.alt ("<Name>, artwork by Hirohiko Araki").
-  it.fails('a moment page does not caption artwork it has withheld', async () => {
+  it('a moment page does not caption artwork it has withheld', async () => {
     renderAt('/race/moments/the-president', {
       maxChapter: 10,
       revealed: ['event:ev-valentine-appears'],
@@ -124,7 +124,7 @@ describe('confirmed defects', () => {
   // AntiqueMap group label: "N sealed moments on stage X" uses g.items[0]'s stage, which is the
   // first (usually open) item of the group, not the stage of the sealed items. Latent with today's
   // data (no mixed-stage cluster at home zoom) so a synthetic cluster is used.
-  it.fails('a mixed star cluster names the stage of its sealed moment', () => {
+  it('a mixed star cluster names the stage of its sealed moment', () => {
     const open = moments.find((m) => m.id === 'ev-gettysburg')! // stage 7, at Gettysburg
     const base = moments.find((m) => m.id === 'ev-independence-hall')! // stage 8
     const sealed: Moment = { ...base, coordinates: open.coordinates }
@@ -152,7 +152,7 @@ describe('confirmed defects', () => {
   // AntiqueMap.homeView: s = min((w - 32)/…, (h - 32)/…) is negative for a box under 32 px (and
   // for a 0×0 box, e.g. display:none), so the sheet is drawn with a negative scale (mirrored).
   // Unclamped until the first user gesture; a later zoomAround from s = 0 then yields NaN.
-  it.fails('the 1890 map keeps a positive, finite scale in a zero-size box', () => {
+  it('the 1890 map keeps a positive, finite scale in a zero-size box', () => {
     const RO = globalThis.ResizeObserver
     globalThis.ResizeObserver = class {
       constructor(private cb: ResizeObserverCallback) {}
@@ -186,5 +186,27 @@ describe('confirmed defects', () => {
     } finally {
       globalThis.ResizeObserver = RO
     }
+  })
+})
+
+describe('Fixed (BUG-009, BUG-026): a place on a visible stage keeps its own gate', () => {
+  it('at ch. 45 the 6th stage record does not name the Straits of Mackinac (ch. 52)', async () => {
+    renderAt('/race/6th-stage', { maxChapter: 45 })
+    await screen.findByText(/Stage 6 of 9/)
+    expect(screen.queryByText(/Straits of Mackinac/)).toBeNull()
+    expect(screen.queryByAltText(/Straits of Mackinac/)).toBeNull()
+  })
+
+  it('at ch. 56 the 7th stage photo does not name Independence Hall (ch. 62)', async () => {
+    renderAt('/race/7th-stage', { maxChapter: 56 })
+    await screen.findByText(/Stage 7 of 9/)
+    expect(screen.queryByText(/Independence Hall/)).toBeNull()
+    expect(screen.queryByAltText(/Independence Hall/)).toBeNull()
+  })
+
+  it('control: at ch. 95 both are named', async () => {
+    renderAt('/race/6th-stage', { maxChapter: 95 })
+    await screen.findByText(/Stage 6 of 9/)
+    expect(screen.getAllByText(/Straits of Mackinac/).length).toBeGreaterThan(0)
   })
 })

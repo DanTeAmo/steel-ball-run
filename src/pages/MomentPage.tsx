@@ -98,9 +98,12 @@ export default function MomentPage() {
                 <span className="halftone-lg absolute inset-0 bg-ink text-ivory/30" />
               )}
             </div>
-            <figcaption className="catalog mt-3 text-right">
-              {m.art.alt} — {m.art.credit}
-            </figcaption>
+            {/* The caption names the subject, so it goes with the picture it describes. */}
+            {artOk && m.art.src && (
+              <figcaption className="catalog mt-3 text-right">
+                {m.art.alt} — {m.art.credit}
+              </figcaption>
+            )}
           </figure>
         </div>
       </header>

@@ -1,5 +1,12 @@
 import { Link } from 'react-router'
-import { charactersForStage, eventsForStage, getCharacter, getLocation, resolve } from '../../data'
+import {
+  charactersForStage,
+  eventsForStage,
+  getCharacter,
+  getLocation,
+  nameGate,
+  resolve,
+} from '../../data'
 import type { Location, RaceStage } from '../../types'
 import { Sealed } from '../spoilers/Sealed'
 import { GatedList } from '../spoilers/GatedList'
@@ -22,6 +29,15 @@ export function StagePanel({
   const people = charactersForStage(stage)
   const places = resolve(stage.routeLocationIds, getLocation)
   const winner = stage.winnerId ? getCharacter(stage.winnerId) : null
+  // A stage open only because the reader unsealed it by hand shows all of its places; otherwise
+  // each place keeps its own gate (a stage can open before its later places are reached).
+  const byHand = !canSee(stage.startChapter)
+  const photo = STAGE_PHOTO[stage.id]
+  // The caption and alt text name the pictured place: neutral until that place is reached.
+  const photoText =
+    photo && (byHand || canSee(nameGate(photo.alt)))
+      ? photo.alt
+      : `Stage ${stage.number}, a period photograph`
 
   return (
     <article className="panel-in" aria-labelledby={`stage-${stage.id}`}>
@@ -51,18 +67,18 @@ export function StagePanel({
         </button>
       </header>
 
-      {STAGE_PHOTO[stage.id] && (
+      {photo && (
         <figure className="mt-4">
           <div className="aspect-[16/9] overflow-hidden border-[3px] border-ink">
             <img
-              src={`${import.meta.env.BASE_URL}${STAGE_PHOTO[stage.id]!.src}`}
-              alt={STAGE_PHOTO[stage.id]!.alt}
+              src={`${import.meta.env.BASE_URL}${photo.src}`}
+              alt={photoText}
               className="h-full w-full object-cover sepia-[0.15]"
               loading="lazy"
             />
           </div>
           <figcaption className="catalog mt-1 text-dust">
-            {STAGE_PHOTO[stage.id]!.alt} — {STAGE_PHOTO[stage.id]!.credit}
+            {photoText} — {photo.credit}
           </figcaption>
         </figure>
       )}
@@ -167,11 +183,15 @@ export function StagePanel({
 
       <section className="mt-6">
         <h3 className="label">Mapped places</h3>
-        <ul className="mt-2 divide-y divide-coal/10 text-sm">
-          {places.map((l) => (
-            <PlaceRow key={l.id} loc={l} onSelect={() => onSelectLocation(l.id)} />
-          ))}
-        </ul>
+        <GatedList
+          className="mt-2 divide-y divide-coal/10 text-sm"
+          noun="place"
+          items={places.map((l) => ({
+            key: `place:${l.id}`,
+            chapter: byHand ? 0 : l.chapter,
+            node: <PlaceRow loc={l} onSelect={() => onSelectLocation(l.id)} />,
+          }))}
+        />
         {stage.routeLocationIds.length < 2 && (
           <p className="mt-2 text-xs text-dust">
             This stage&rsquo;s goal, {stage.to}, cannot be tied to a real site, so no route is
@@ -190,7 +210,7 @@ export function StagePanel({
 
 function PlaceRow({ loc, onSelect }: { loc: Location; onSelect: () => void }) {
   return (
-    <li>
+    <>
       <button
         type="button"
         onClick={onSelect}
@@ -204,7 +224,7 @@ function PlaceRow({ loc, onSelect }: { loc: Location; onSelect: () => void }) {
         </span>
         <span className="catalog text-dust">{formatCoord(loc.coordinates)}</span>
       </button>
-    </li>
+    </>
   )
 }
 

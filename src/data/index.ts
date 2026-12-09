@@ -127,3 +127,54 @@ export const RELATIONSHIP_STYLE: Record<
   family: { label: 'Family', color: '#7d95ff', dash: false },
   other: { label: 'Other', color: '#a7a2b0', dash: true },
 }
+
+/**
+ * The chapter from which a text may be shown, judged by the names it contains: characters,
+ * abilities and their stages, and places. 0 when it names nothing gated. Used for credits,
+ * whose titles (e.g. a wiki article named after a Stand) carry no chapter of their own.
+ */
+const gatedNames: [string, number][] = [
+  ...characters.map((c): [string, number] => [c.name, c.firstChapter]),
+  ...abilities.flatMap((a): [string, number][] => [
+    [a.name, a.namedChapter ?? a.chapter],
+    ...a.stages.map((s): [string, number] => [s.name, s.chapter]),
+  ]),
+  ...locations.map((l): [string, number] => [l.name, l.chapter]),
+]
+export function nameGate(text: string): number {
+  let gate = 0
+  for (const [name, chapter] of gatedNames) if (text.includes(name)) gate = Math.max(gate, chapter)
+  return gate
+}
+
+/** Earliest chapter at which any story record cites a source (0 if only science records do). */
+const sourceFirstCited = new Map<string, number>()
+{
+  const cite = (ids: string[], chapter: number) => {
+    for (const id of ids)
+      sourceFirstCited.set(id, Math.min(sourceFirstCited.get(id) ?? Infinity, chapter))
+  }
+  for (const c of characters) {
+    cite(c.sourceIds, c.firstChapter)
+    for (const g of [c.summary, ...c.biography, ...c.motivation, ...c.facts])
+      cite(g.sourceIds, g.chapter)
+    if (c.horse) cite(c.horse.sourceIds, c.horse.chapter)
+  }
+  for (const a of abilities) {
+    cite(a.sourceIds, a.namedChapter ?? a.chapter)
+    for (const g of a.description) cite(g.sourceIds, g.chapter)
+  }
+  for (const s of stages) {
+    cite(s.sourceIds, s.startChapter)
+    for (const g of s.summary) cite(g.sourceIds, g.chapter)
+  }
+  for (const e of events) cite(e.sourceIds, e.chapter)
+  for (const r of relationships) cite(r.sourceIds, r.chapter)
+  for (const l of locations) cite(l.sourceIds, l.chapter)
+}
+/** Chapter from which a source's credit line may be shown. */
+export function sourceGate(id: string): number {
+  const s = getSource(id)
+  const cited = sourceFirstCited.get(id)
+  return Math.max(cited === undefined || !isFinite(cited) ? 0 : cited, s ? nameGate(s.title) : 0)
+}

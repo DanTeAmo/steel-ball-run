@@ -18,6 +18,7 @@ export function Portrait({
   fit = 'cover',
   position = 'center top',
   eager,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
 }: {
   character: Character
   size?: 'sm' | 'lg'
@@ -28,6 +29,8 @@ export function Portrait({
   position?: string
   /** Load immediately (for art that is visible as soon as its section appears). */
   eager?: boolean
+  /** Rendered width, so a phone or a small card loads the 480 px copy (scripts/portrait-variants.mjs). */
+  sizes?: string
 }) {
   const t = themeFor(character.id)
   const small = size === 'sm'
@@ -56,6 +59,8 @@ export function Portrait({
     >
       <img
         src={url(character.portrait)}
+        srcSet={`${url(character.portrait.replace(/\.webp$/, '-480.webp'))} 480w, ${url(character.portrait)} 1000w`}
+        sizes={sizes}
         alt={`${character.name}, artwork by Hirohiko Araki`}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"

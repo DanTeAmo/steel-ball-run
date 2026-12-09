@@ -11,11 +11,15 @@ export function RootLayout() {
   const first = useRef(true)
 
   // Move focus to the main region after client-side navigation so screen readers announce it.
+  // A control that is still on the page inside <main> (e.g. the stage list when a stage is
+  // picked) keeps focus: the page did not change, only what it shows.
   useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
+    const active = document.activeElement
+    if (active && active !== mainRef.current && mainRef.current?.contains(active)) return
     mainRef.current?.focus({ preventScroll: true })
   }, [location.pathname])
 

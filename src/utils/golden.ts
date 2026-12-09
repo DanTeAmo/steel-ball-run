@@ -65,6 +65,8 @@ export function goldenConstruction(
   let pole: Pt = { x: 0, y: 0 }
 
   for (let i = 0; i < total; i++) {
+    // A Fibonacci rectangle is used up after its last square; stop rather than cut past it.
+    if (Math.min(w, h) <= height * 1e-12) break
     const side = CYCLE[i % 4]!
     let sq: Omit<GoldenSquare, 'index' | 'side'>
     switch (side) {
@@ -138,12 +140,22 @@ export function maxArcDeviation(c: GoldenConstruction): number {
   for (const sq of c.squares) {
     for (let i = 0; i <= 24; i++) {
       const p = arcPoint(sq.arc, i / 24)
+      // Distance to the polyline's segments, not its vertices (which over-estimate).
       let best = Infinity
-      for (const q of spiral) best = Math.min(best, Math.hypot(p.x - q.x, p.y - q.y))
+      for (let j = 0; j + 1 < spiral.length; j++)
+        best = Math.min(best, segmentDistance(p, spiral[j]!, spiral[j + 1]!))
       max = Math.max(max, best)
     }
   }
   return max
+}
+
+function segmentDistance(p: Pt, a: Pt, b: Pt): number {
+  const vx = b.x - a.x
+  const vy = b.y - a.y
+  const len2 = vx * vx + vy * vy
+  const t = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / len2)) : 0
+  return Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy)
 }
 
 export function arcPoint(arc: GoldenSquare['arc'], t: number): Pt {

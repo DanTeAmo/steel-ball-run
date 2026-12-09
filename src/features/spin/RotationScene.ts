@@ -85,6 +85,8 @@ export class RotationScene {
   private pointers = new Set<number>()
   /** World-space angular velocity left by the hand after a flick (rad/s). */
   private flick = new THREE.Vector3()
+  /** prefers-reduced-motion: the ball stops when the hand lets go (no flick inertia). */
+  reducedMotion = false
   private running = false
   private disposables: { dispose: () => void }[] = []
   private params: SceneParams
@@ -342,7 +344,10 @@ export class RotationScene {
   private onPointerDown = (e: PointerEvent) => {
     this.pointers.add(e.pointerId)
     if (this.pointers.size > 1) {
-      this.drag = null // a second finger hands over to the camera
+      // A second finger hands over to the camera: the ball keeps no speed from the hand.
+      this.drag = null
+      this.flick.set(0, 0, 0)
+      this.renderer.domElement.style.cursor = 'grab'
       return
     }
     if (e.pointerType === 'mouse' && e.button !== 0) return
@@ -381,7 +386,8 @@ export class RotationScene {
     const drag = this.drag
     if (!drag || e.pointerId !== drag.id) return
     // A hand that stopped before letting go leaves the ball still.
-    if (e.type === 'pointercancel' || e.timeStamp - drag.time > 80) this.flick.set(0, 0, 0)
+    if (this.reducedMotion || e.type === 'pointercancel' || e.timeStamp - drag.time > 80)
+      this.flick.set(0, 0, 0)
     if (this.flick.length() > FLICK_MAX) this.flick.setLength(FLICK_MAX)
     this.drag = null
     this.renderer.domElement.style.cursor = 'grab'

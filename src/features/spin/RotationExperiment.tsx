@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ControlGroup, Reading, Segmented, Slider, Toggle } from '../../components/ui/Controls'
-import { useInView } from '../../hooks/motion'
+import { useInView, usePrefersReducedMotion } from '../../hooks/motion'
 import { hasWebGL } from '../../utils/webgl'
 import { MoireRings } from '../../components/graphics/OpArt'
 import type { AxisKey, RotationScene, SceneParams, Telemetry } from './RotationScene'
@@ -19,7 +19,15 @@ const DEFAULTS: SceneParams = {
 export function RotationExperiment() {
   const host = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<RotationScene | null>(null)
-  const [p, setP] = useState<SceneParams>(DEFAULTS)
+  // With reduced motion the ball waits for the reader instead of spinning by itself.
+  const reduced = usePrefersReducedMotion()
+  const initial: SceneParams = reduced ? { ...DEFAULTS, paused: true } : DEFAULTS
+  const [p, setP] = useState<SceneParams>(initial)
+  // The scene is built after an async import: it starts from the latest controls and visibility,
+  // not from the defaults, so nothing set during the download is lost.
+  const pRef = useRef(p)
+  const runRef = useRef(false)
+  const reducedRef = useRef(reduced)
   const [tele, setTele] = useState<Telemetry>({ angle: 0, rPerp: 0, model: 'loading' })
   const [failed, setFailed] = useState(() => !hasWebGL())
   const inView = useInView(host)
@@ -35,8 +43,10 @@ export function RotationExperiment() {
     import('./RotationScene')
       .then(({ RotationScene }) => {
         if (disposed || !host.current) return
-        sceneRef.current = new RotationScene(host.current, DEFAULTS)
-        sceneRef.current.setRunning(true)
+        const scene = new RotationScene(host.current, pRef.current)
+        scene.reducedMotion = reducedRef.current
+        scene.setRunning(runRef.current)
+        sceneRef.current = scene
       })
       .catch(() => setFailed(true))
     return () => {
@@ -46,9 +56,19 @@ export function RotationExperiment() {
     }
   }, [failed])
 
-  useEffect(() => sceneRef.current?.apply(p), [p])
   useEffect(() => {
-    const run = () => sceneRef.current?.setRunning(inView && !document.hidden)
+    reducedRef.current = reduced
+    if (sceneRef.current) sceneRef.current.reducedMotion = reduced
+  }, [reduced])
+  useEffect(() => {
+    pRef.current = p
+    sceneRef.current?.apply(p)
+  }, [p])
+  useEffect(() => {
+    const run = () => {
+      runRef.current = inView && !document.hidden
+      sceneRef.current?.setRunning(runRef.current)
+    }
     run()
     document.addEventListener('visibilitychange', run)
     return () => document.removeEventListener('visibilitychange', run)
@@ -64,8 +84,8 @@ export function RotationExperiment() {
   }, [])
 
   const reset = () => {
-    setP(DEFAULTS)
-    sceneRef.current?.apply(DEFAULTS, true)
+    setP(initial)
+    sceneRef.current?.apply(initial, true)
     sceneRef.current?.reset()
   }
 

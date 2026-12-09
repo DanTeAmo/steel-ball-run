@@ -240,6 +240,9 @@ export default function RaceMap(props: Props) {
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
+      // Inside a scrolling page on touch screens: one finger scrolls the page, two move the map.
+      cooperativeGestures:
+        typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     })
     map.touchZoomRotate.disableRotation()
@@ -337,7 +340,13 @@ export default function RaceMap(props: Props) {
         'aria-label',
         `${loc.name} — ${loc.precision === 'exact' ? 'confirmed place' : 'approximate place'}`,
       )
-      el.innerHTML = `<span class="map-marker-dot"></span><span class="map-marker-label">${loc.name.replace(/</g, '&lt;')}</span>`
+      // Built with textContent, not innerHTML: names are data, never markup.
+      const dot = document.createElement('span')
+      dot.className = 'map-marker-dot'
+      const label = document.createElement('span')
+      label.className = 'map-marker-label'
+      label.textContent = loc.name
+      el.append(dot, label)
       el.addEventListener('click', (ev) => {
         ev.stopPropagation()
         callbacks.current.onSelectLocation(loc.id)

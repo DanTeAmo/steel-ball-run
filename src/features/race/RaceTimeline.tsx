@@ -143,7 +143,7 @@ export function RaceTimeline({
           value={Math.max(1, Math.min(viewChapter, limit))}
           onChange={(e) => onViewChapter(Number(e.target.value))}
           className="scrubber mt-4 w-full"
-          style={{ width: `${Math.max(6, X(Math.max(1, limit)) + 1.2)}%` }}
+          style={{ width: `${Math.min(100, Math.max(6, X(Math.max(1, limit)) + 1.2))}%` }}
           aria-valuetext={`Chapter ${viewChapter}`}
         />
       )}

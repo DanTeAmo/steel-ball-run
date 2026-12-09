@@ -1,8 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { sources } from '../data'
-import assets from '../data/assets.json'
+import { nameGate, sourceGate, sources } from '../data'
+import assetsJson from '../data/assets.json'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useSpoilers } from '../features/spoilers/useSpoilers'
+
+// Files kept in assets-src/ but not deployed are not credited as in use.
+const assets = assetsJson.filter((a) => !('published' in a) || a.published !== false)
 
 const img = (p: string) => `${import.meta.env.BASE_URL}${p}`
 
@@ -15,6 +19,14 @@ const GROUPS: { kind: string; title: string }[] = [
 export default function AboutPage() {
   useDocumentTitle('About')
   const { hash } = useLocation()
+  const { canSee } = useSpoilers()
+  // Credits are gated like everything else (a wiki article is titled with the Stand's name), but
+  // attribution stays one click away.
+  const [allCredits, setAllCredits] = useState(false)
+  const shown = (gate: number) => allCredits || canSee(gate)
+  const sealedCount =
+    sources.filter((x) => !shown(sourceGate(x.id))).length +
+    assets.filter((a) => !shown(nameGate(a.title))).length
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash])
@@ -31,9 +43,11 @@ export default function AboutPage() {
         <figure className="lg:col-span-5">
           <img
             src={img('assets/maps/us-railroad-systems-1890.webp')}
+            width={1600}
+            height={1029}
             alt="Railroad systems of the United States in 1890, from the Statistical Atlas of the Eleventh Census"
             loading="lazy"
-            className="w-full border border-coal mix-blend-multiply"
+            className="h-auto w-full border border-coal mix-blend-multiply"
           />
           <figcaption className="catalog mt-2 text-dust">
             Railroad systems of the United States, 1890. H. Gannett, Census Office, 1898. Public
@@ -59,10 +73,10 @@ export default function AboutPage() {
           </p>
           <p>
             Where sources disagree, both figures are shown: the distance of the 3rd stage (510 or
-            710 km), the distance of the final stage (13 or 15 km), Funny Valentine&rsquo;s printed
-            age. Places the manga names but that cannot be tied to a real site — Santa Maria Novella
-            Church, the Green Tomb, Sugar Mountain — are described but not plotted. Kansas City is
-            plotted in Missouri for reference only, because the manga gives no state.
+            710 km), the distance of the final stage (13 or 15 km), one character&rsquo;s printed
+            age. Places the manga names but that cannot be tied to a real site are described but not
+            plotted. One city is plotted in its most likely state for reference only, because the
+            manga gives no state.
           </p>
           <p>
             The route on the map is a reconstruction: great-circle lines between real places. The
@@ -86,9 +100,11 @@ export default function AboutPage() {
         <aside className="space-y-4 lg:col-span-4 lg:col-start-9">
           <img
             src={img('assets/landscapes/new-york-state-street-1891.webp')}
+            width={1600}
+            height={1088}
             alt="State Street, Lower Manhattan, photographed by Robert L. Bracklow in 1891"
             loading="lazy"
-            className="w-full grayscale-[30%] sepia-[20%]"
+            className="h-auto w-full grayscale-[30%] sepia-[20%]"
           />
           <p className="catalog text-dust">
             State Street, Lower Manhattan — R. L. Bracklow, 1891. Public domain.
@@ -119,13 +135,24 @@ export default function AboutPage() {
         <h2 id="sources-title" className="text-5xl">
           Sources
         </h2>
+        {sealedCount > 0 && (
+          <p className="mt-4 text-sm">
+            <span className="catalog text-dust">
+              {sealedCount} {sealedCount === 1 ? 'credit is' : 'credits are'} sealed beyond your
+              reading progress.
+            </span>{' '}
+            <button type="button" className="link-archive" onClick={() => setAllCredits(true)}>
+              Show all credits (spoilers)
+            </button>
+          </p>
+        )}
         <div className="mt-8 grid gap-10 md:grid-cols-3">
           {GROUPS.map((g) => (
             <div key={g.kind}>
               <h3 className="label">{g.title}</h3>
               <ul className="mt-3 space-y-2 text-sm">
                 {sources
-                  .filter((s) => s.kind === g.kind)
+                  .filter((s) => s.kind === g.kind && shown(sourceGate(s.id)))
                   .map((s) => (
                     <li key={s.id}>
                       <a href={s.url} target="_blank" rel="noreferrer" className="link-archive">
@@ -162,19 +189,34 @@ export default function AboutPage() {
               </tr>
             </thead>
             <tbody>
-              {assets.map((a) => (
-                <tr key={a.id} className="border-b border-coal/15 align-top">
-                  <td className="py-2 pr-4">
-                    <a href={a.source} target="_blank" rel="noreferrer" className="link-archive">
-                      {a.title}
-                    </a>
-                  </td>
-                  <td className="py-2 pr-4">{a.author}</td>
-                  <td className="py-2 pr-4">{a.date}</td>
-                  <td className="py-2 pr-4">{a.license}</td>
-                  <td className="py-2">{a.use}</td>
-                </tr>
-              ))}
+              {assets
+                .filter((a) => shown(nameGate(a.title)))
+                .map((a) => (
+                  <tr key={a.id} className="border-b border-coal/15 align-top">
+                    <td className="py-2 pr-4">
+                      {/^https?:\/\//.test(a.source) ? (
+                        <a
+                          href={a.source}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="link-archive"
+                        >
+                          {a.title}
+                        </a>
+                      ) : (
+                        // Not a link (e.g. "supplied by the site owner"): print the note instead.
+                        <>
+                          {a.title}
+                          <span className="block text-xs text-dust">{a.source}</span>
+                        </>
+                      )}
+                    </td>
+                    <td className="py-2 pr-4">{a.author}</td>
+                    <td className="py-2 pr-4">{a.date}</td>
+                    <td className="py-2 pr-4">{a.license}</td>
+                    <td className="py-2">{a.use}</td>
+                  </tr>
+                ))}
               <tr className="align-top">
                 <td className="py-2 pr-4">
                   Big Shoulders Display, Archivo, Bodoni Moda, Dela Gothic One, IBM Plex Mono

@@ -131,6 +131,7 @@
   },
   {
     "id": "img-coronado",
+    "published": false,
     "path": "assets/landscapes/san-diego-coronado-birds-eye-1880s.webp",
     "title": "Bird's eye view of Coronado Beach, San Diego Bay and city of San Diego",
     "author": "E. S. Moore",
@@ -281,7 +282,7 @@
   },
   {
     "id": "model-steel-ball",
-    "path": "assets/models/steel-ball/steel-ball.glb",
+    "path": "assets/models/steel-ball/steel-ball{,-mobile}.glb",
     "title": "Gyro Zeppeli's steel ball — 3D model",
     "author": "DanTeAmo (model); Hirohiko Araki (design)",
     "date": "2026",

@@ -79,13 +79,15 @@ export default function CharacterPage() {
   // Lime reads poorly as text on ivory; characters with a lime accent use their ground colour.
   const accent = t.accent === '#d5f542' ? t.bg : t.accent
   const strip = t.accent === '#d5f542' ? t.accent : t.plate
+  // Ink on the strip unless it is too dark for small text (crimson): then ivory (WCAG 4.5:1).
+  const stripText = strip === '#c92c48' ? 'text-ivory' : 'text-ink'
 
   return (
     <article style={{ ['--accent' as string]: accent }}>
       <DossierHero character={c} size="full" as="h1" />
 
       {/* Fact strip: the file's vital statistics in the character's colours. */}
-      <div className="border-y-[3px] border-ink text-ink" style={{ background: strip }}>
+      <div className={`border-y-[3px] border-ink ${stripText}`} style={{ background: strip }}>
         <dl className="mx-auto grid max-w-[1800px] grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
           <Field label="File">{c.archiveNo}</Field>
           <Field label="Origin">{c.origin}</Field>
@@ -377,7 +379,7 @@ export default function CharacterPage() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-r-[3px] border-b-[3px] border-ink px-4 py-4 last:border-r-0">
-      <dt className="label !text-ink/70">{label}</dt>
+      <dt className="label !text-current">{label}</dt>
       <dd className="poster mt-1 text-2xl leading-tight">{children}</dd>
     </div>
   )

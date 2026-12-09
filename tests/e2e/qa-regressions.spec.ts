@@ -48,7 +48,7 @@ test.describe('spoiler gates', () => {
     await expect(page.getByText(/Love Train/)).toHaveCount(0)
   })
 
-  test.fail('BUG-003: the About page names nothing past chapter 0', async ({ page }) => {
+  test('BUG-003: the About page names nothing past chapter 0', async ({ page }) => {
     await progress(page, 0)
     await page.goto('/about')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible(SETUP)
@@ -74,7 +74,7 @@ test.describe('spoiler gates', () => {
   }
 })
 
-test.fail('BUG-004: raising Iterations above 8 draws the extra squares', async ({ page }) => {
+test('BUG-004: raising Iterations above 8 draws the extra squares', async ({ page }) => {
   await page.goto('/spin/golden-ratio')
   const slider = page.getByRole('slider', { name: /Iteration/i })
   const rects = page.locator('main svg rect')
@@ -84,7 +84,7 @@ test.fail('BUG-004: raising Iterations above 8 draws the extra squares', async (
   await expect.poll(() => rects.count()).toBeGreaterThan(at8)
 })
 
-test.fail('BUG-005: controls set while the 3D chunk loads reach the scene', async ({ page }) => {
+test('BUG-005: controls set while the 3D chunk loads reach the scene', async ({ page }) => {
   // Delay the Three.js scene chunk so the user acts before it exists.
   await page.route(/RotationScene-.*\.js$/, async (route) => {
     await new Promise((r) => setTimeout(r, 3000))
@@ -102,36 +102,59 @@ test.fail('BUG-005: controls set while the 3D chunk loads reach the scene', asyn
   await expect(angle).toHaveText(a)
 })
 
-// Checks the local preview server, which mirrors vercel.json's catch-all rewrite. Fixing
-// vercel.json alone will not flip this test: verify the fix on a Vercel preview URL too.
-test.fail('BUG-006: a missing static file answers 404, not the app shell', async ({ request }) => {
+test('BUG-007: with reduced motion the ball does not spin by itself', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.goto('/spin/rotational-dynamics')
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible(SETUP)
+  await expect(page.getByText(/loading the steel ball/)).toHaveCount(0, { timeout: 45_000 })
+  const angle = page.getByText(/^-?\d+\.\d rad$/).first()
+  const a = await angle.innerText()
+  await page.waitForTimeout(1500)
+  await expect(angle).toHaveText(a)
+  await ctx.close()
+})
+
+// Checks the local preview server, which mirrors vercel.json (vite.config.ts staticNotFound).
+// The Vercel rules themselves need checking on a Vercel preview URL.
+test('BUG-006: a missing static file answers 404, not the app shell', async ({ request }) => {
   const res = await request.get('/assets/models/steel-ball/missing.glb')
   expect(res.status()).toBe(404)
 })
 
-test.fail(
-  'BUG-010: keyboard focus stays in the stage list after picking a stage',
-  async ({ page, viewport }) => {
-    test.skip((viewport?.width ?? 1440) < 1000, 'desktop layout')
-    await progress(page, 95, false)
-    await page.goto('/race')
-    const link = page.getByRole('link', { name: /Cañon City to Kansas City/ }).first()
-    await link.focus()
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/race\/4th-stage$/)
-    await page.waitForTimeout(500) // let the layout's focus effect run
-    // Focus should stay on the chosen stage link or move into the opened stage record,
-    // never back to <main> or <body>.
-    const where = await page.evaluate(() => {
-      const a = document.activeElement
-      return {
-        tag: a?.tagName,
-        href: a?.getAttribute('href') ?? '',
-        inPanel: !!a?.closest('[aria-label*="Stage" i], [aria-labelledby]'),
-      }
-    })
-    expect(where.tag === 'A' ? where.href : where.inPanel ? 'panel' : where.tag).toMatch(
-      /4th-stage|panel/,
-    )
-  },
-)
+test('BUG-006 control: deep links and real static files still load', async ({ request }) => {
+  expect((await request.get('/race/7th-stage')).status()).toBe(200)
+  expect((await request.get('/dossiers/lucy-steel')).status()).toBe(200)
+  expect((await request.get('/assets/models/steel-ball/steel-ball.glb')).status()).toBe(200)
+  const html = await (await request.get('/')).text()
+  const chunk = html.match(/\/static\/[\w.-]+\.js/)?.[0]
+  expect(chunk).toBeTruthy()
+  expect((await request.get(chunk!)).status()).toBe(200)
+})
+
+test('BUG-010: keyboard focus stays in the stage list after picking a stage', async ({
+  page,
+  viewport,
+}) => {
+  test.skip((viewport?.width ?? 1440) < 1000, 'desktop layout')
+  await progress(page, 95, false)
+  await page.goto('/race')
+  const link = page.getByRole('link', { name: /Cañon City to Kansas City/ }).first()
+  await link.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/race\/4th-stage$/)
+  await page.waitForTimeout(500) // let the layout's focus effect run
+  // Focus should stay on the chosen stage link or move into the opened stage record,
+  // never back to <main> or <body>.
+  const where = await page.evaluate(() => {
+    const a = document.activeElement
+    return {
+      tag: a?.tagName,
+      href: a?.getAttribute('href') ?? '',
+      inPanel: !!a?.closest('[aria-label*="Stage" i], [aria-labelledby]'),
+    }
+  })
+  expect(where.tag === 'A' ? where.href : where.inPanel ? 'panel' : where.tag).toMatch(
+    /4th-stage|panel/,
+  )
+})

@@ -11,6 +11,8 @@ export interface DossierTheme {
   accent: string
   /** Field behind the duotone portrait. */
   plate: string
+  /** Name colour where `accent` on `bg` is below 3:1 (large-text contrast). Defaults to accent. */
+  title?: string
   layout: DossierLayout
   motif: Motif
   /** Short design note shown nowhere; documents the intent for future edits. */
@@ -58,6 +60,8 @@ export const THEMES: Record<string, DossierTheme> = {
     bg: '#d69ba8',
     fg: '#121116',
     accent: '#7829e8',
+    // Electric purple on dusty pink is 2.8:1; this deeper purple keeps the look at 3.7:1.
+    title: '#5a24c4',
     plate: '#f2ece0',
     layout: 'frame',
     motif: 'dots',

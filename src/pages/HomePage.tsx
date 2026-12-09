@@ -153,7 +153,8 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1800px] flex-col px-4 pt-6 pb-8 sm:px-8">
           <div className="flex items-start justify-between gap-6" data-hero-fade>
-            <p className="catalog max-w-[22rem] leading-relaxed">
+            {/* Right padding keeps the line clear of the vertical Japanese title on phones. */}
+            <p className="catalog max-w-[22rem] pr-10 leading-relaxed sm:pr-14 lg:pr-0">
               JoJo&rsquo;s Bizarre Adventure, Part 7 — an unofficial archive
               <br />
               San Diego Beach, 25 September 1890, 10:00 a.m.
@@ -206,13 +207,15 @@ export default function HomePage() {
           {/* Phone: the artwork sits between title and cover lines instead of under them. */}
           {heroArt && (
             <div
-              className="relative mt-12 w-[calc(100%-12px)] self-end sm:mx-auto sm:w-[70%] sm:self-auto lg:hidden"
+              className="relative order-last mt-12 w-[calc(100%-12px)] self-end sm:mx-auto sm:w-[70%] sm:self-auto lg:hidden"
               style={{ aspectRatio: HERO_RATIO }}
             >
               <HeroCutout />
             </div>
           )}
-          <div className="mt-auto grid gap-6 pt-8 lg:w-[44%]" data-hero-fade>
+          {/* Phones: cover lines and the main link come right after the title, the artwork after
+              them, so the way in is on the first screen. */}
+          <div className="grid gap-6 pt-8 lg:mt-auto lg:w-[44%]" data-hero-fade>
             <p className="editorial text-[clamp(1.6rem,2.6vw,2.6rem)] leading-[1.05]">
               The Transcontinental Archive
             </p>
@@ -231,7 +234,7 @@ export default function HomePage() {
               <Link to="/race" className="btn btn-primary !px-7 !py-3 !text-xl">
                 Explore the Archive
               </Link>
-              <a href="#scenes" className="link-archive poster text-lg">
+              <a href="#scenes" className="link-archive poster inline-block py-2.5 text-lg">
                 Or scroll
               </a>
             </div>
@@ -287,7 +290,7 @@ export default function HomePage() {
                 ['Places', String(locations.length)],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="label !text-ivory/70">{k}</dt>
+                  <dt className="label !text-ivory">{k}</dt>
                   <dd className="poster text-[clamp(2.4rem,4vw,4rem)] text-lime">{v}</dd>
                 </div>
               ))}
@@ -363,6 +366,7 @@ export default function HomePage() {
                         className="absolute inset-0 h-full transition-transform duration-700 group-hover:scale-105"
                         style={{ background: t.plate }}
                         eager
+                        sizes="(min-width: 768px) 20vw, 50vw"
                       />
                       <span className="poster vertical absolute top-4 left-[12%] z-10 text-[clamp(2rem,3.4vw,3.6rem)] [text-shadow:3px_3px_0_rgba(0,0,0,.35)] max-md:[writing-mode:horizontal-tb] max-md:top-auto max-md:bottom-3">
                         {c.name}
@@ -414,7 +418,7 @@ export default function HomePage() {
           </div>
           <div className="lg:col-span-6 lg:pt-10">
             <p
-              className="poster text-[clamp(6rem,14vw,14rem)] text-lime"
+              className="poster text-[clamp(6rem,14vw,14rem)] text-lime normal-case"
               data-reveal
               aria-label={`phi equals ${PHI.toFixed(5)}`}
             >

@@ -37,7 +37,7 @@ export default function ExperimentPage() {
       <div className="relative isolate overflow-hidden border-b-[3px] border-ink bg-purple">
         <MoireRings className="absolute top-1/2 right-[-20%] -z-10 aspect-square w-[70vw] -translate-y-1/2 opacity-50" />
         <div className="mx-auto max-w-[1800px] px-4 pt-8 pb-12 sm:px-8">
-          <nav aria-label="Breadcrumb" className="catalog text-dust-light">
+          <nav aria-label="Breadcrumb" className="catalog text-ivory">
             <Link to="/spin" className="link-archive">
               The Spin
             </Link>{' '}

@@ -86,7 +86,8 @@ test('the golden ratio experiment animates and resets', async ({ page }) => {
 test('the rotation experiment reacts to its controls', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/spin/rotational-dynamics')
-  await expect(page.locator('canvas')).toBeVisible()
+  // The canvas waits for the Three.js chunk: give it time on a loaded machine.
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'x', exact: true }).click()
   await expect(page.getByRole('button', { name: 'x', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -103,7 +104,7 @@ test('dragging turns the steel ball itself', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/spin/rotational-dynamics')
   const canvas = page.locator('canvas')
-  await expect(canvas).toBeVisible()
+  await expect(canvas).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Pause' }).click()
   const reading = page.getByText(/^\d\.\d{3} R$/)
   const before = await reading.innerText()

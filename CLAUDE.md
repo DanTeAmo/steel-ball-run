@@ -8,9 +8,10 @@ Sections: **The Race** (MapLibre map), **The Dossiers** (characters + Cytoscape 
 ## Commands
 - `npm run dev` / `npm run build` (validates data, typechecks, builds, writes 404.html) / `npm run preview`
 - `npm test` (Vitest + RTL), `npm run e2e` (Playwright against preview on :4173), `npm run lint`
-- `npm run validate-data` — referential/structural checks of `src/data` (also runs before build)
+- `npm run validate-data` — referential/structural checks of `src/data`, story texts against their gates, and the asset register (`assets.json` ↔ `public/assets`); also runs before build
 - `npm run gen:outline` — regenerate `src/data/generated/us-outline.json` from Natural Earth
 - `node scripts/optimize-images.mjs` — `assets-src/*` originals → `public/assets/*.webp`
+- `node scripts/portrait-variants.mjs` — 480 px `-480.webp` copies of the dossier portraits (needed by `srcset`)
 - `node scripts/screenshots.mjs <outDir> [routes] [viewports]` — review screenshots (set `MSYS_NO_PATHCONV=1` in Git Bash)
 
 ## Canon rules (non-negotiable)

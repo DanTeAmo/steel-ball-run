@@ -182,7 +182,11 @@ export default function AntiqueMap({
   const homeView = useCallback((): View => {
     const b = config.homeBounds
     // The whole route ignores side panels except the legend, so the sheet reads as a whole.
-    const s = Math.min((size.w - 32) / (b[2]! - b[0]!), (size.h - 32) / (b[3]! - b[1]!))
+    // A hidden or tiny box (under the 32 px margin) still gets a small positive scale.
+    const s = Math.max(
+      1e-3,
+      Math.min((size.w - 32) / (b[2]! - b[0]!), (size.h - 32) / (b[3]! - b[1]!)),
+    )
     return {
       s,
       tx: size.w / 2 - ((b[0]! + b[2]!) / 2) * s,
@@ -194,7 +198,7 @@ export default function AntiqueMap({
   // Swap in the detailed scan once the reader zooms in (the browser keeps it cached).
   const hi = view.s > 0.42
 
-  const minScale = Math.min(size.w / W, size.h / H) * 0.9
+  const minScale = Math.max(1e-3, Math.min(size.w / W, size.h / H) * 0.9)
   const clamp = useCallback(
     (v: View): View => {
       const s = Math.min(1.6, Math.max(minScale, v.s))
@@ -571,7 +575,11 @@ export default function AntiqueMap({
             const open = g.items.filter((i) => !sealedIds.has(i.m.id))
             const sealedCount = g.items.length - open.length
             const allSealed = open.length === 0
-            const sealedText = `${sealedCount} sealed ${sealedCount === 1 ? 'moment' : 'moments'} on stage ${g.items[0]!.m.stage.number}`
+            // Name the stages of the sealed moments themselves, not of the cluster's first star.
+            const sealedStages = [
+              ...new Set(g.items.filter((i) => sealedIds.has(i.m.id)).map((i) => i.m.stage.number)),
+            ].sort((a, b) => a - b)
+            const sealedText = `${sealedCount} sealed ${sealedCount === 1 ? 'moment' : 'moments'} on ${sealedStages.length === 1 ? 'stage' : 'stages'} ${sealedStages.join(', ')}`
             const label =
               g.items.length === 1
                 ? allSealed
@@ -579,7 +587,7 @@ export default function AntiqueMap({
                   : `${open[0]!.m.event.title}, chapter ${open[0]!.m.event.chapter}`
                 : [
                     open.length
-                      ? `${open.length} moments: ${open.map((i) => i.m.event.title).join('; ')}`
+                      ? `${open.length} ${open.length === 1 ? 'moment' : 'moments'}: ${open.map((i) => i.m.event.title).join('; ')}`
                       : '',
                     sealedCount ? sealedText : '',
                   ]

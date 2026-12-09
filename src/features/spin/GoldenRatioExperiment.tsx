@@ -58,6 +58,8 @@ export function GoldenRatioExperiment() {
   const fib = fibonacci(s.iterations + 1)
 
   const W = c.width * H
+  // The figure is a golden rectangle, but a short Fibonacci tiling (2 × 1 at n = 2) is wider.
+  const FW = Math.max(PHI, c.width) * H
   // Zoom about the pole of the golden construction.
   const px = golden.pole.x * H
   const py = golden.pole.y * H
@@ -76,17 +78,17 @@ export function GoldenRatioExperiment() {
           className="relative border-[3px] border-ivory bg-ink shadow-[12px_12px_0_#7829e8]"
         >
           <svg
-            viewBox={`${-PAD} ${-PAD} ${PHI * H + PAD * 2} ${H + PAD * 2}`}
+            viewBox={`${-PAD} ${-PAD} ${FW + PAD * 2} ${H + PAD * 2}`}
             className="mx-auto block max-h-[68vh] w-full"
             role="img"
             aria-label={`Golden rectangle divided into ${s.iterations} squares, with the quarter-arc approximation and the true golden spiral`}
           >
             <defs>
               <clipPath id="gr-clip">
-                <rect x={-PAD} y={-PAD} width={PHI * H + PAD * 2} height={H + PAD * 2} />
+                <rect x={-PAD} y={-PAD} width={FW + PAD * 2} height={H + PAD * 2} />
               </clipPath>
             </defs>
-            {s.grid && <Grid w={PHI * H} h={H} />}
+            {s.grid && <Grid w={FW} h={H} />}
             <g
               transform={transform}
               clipPath="url(#gr-clip)"
@@ -280,7 +282,9 @@ export function GoldenRatioExperiment() {
             <Reading label="Fibonacci terms" value={fib.slice(0, s.iterations + 1).join(', ')} />
           </dl>
           <table className="mt-2 w-full text-left font-mono text-xs">
-            <caption className="label pb-1 text-left">F(k+1)/F(k) against φ</caption>
+            <caption className="label pb-1 text-left">
+              F(k+1)/F(k) against <span className="normal-case">φ</span>
+            </caption>
             <thead>
               <tr className="text-dust-light">
                 <th className="py-1 font-normal">k</th>

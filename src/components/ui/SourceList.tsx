@@ -1,4 +1,6 @@
+import { useContext } from 'react'
 import { getSource, resolve } from '../../data'
+import { SpoilerContext } from '../../features/spoilers/SpoilerContext'
 
 /** Compact citation line for a record. */
 export function SourceList({ ids, className = '' }: { ids: string[]; className?: string }) {
@@ -23,9 +25,12 @@ export function SourceList({ ids, className = '' }: { ids: string[]; className?:
 }
 
 export function ChapterTag({ from, to }: { from: number; to?: number }) {
+  // An end chapter past the reader's progress would tell how long the arc lasts: leave it off.
+  const spoilers = useContext(SpoilerContext)
+  const end = to && (!spoilers || spoilers.canSee(to)) ? to : undefined
   return (
     <span className="catalog whitespace-nowrap text-dust">
-      {to && to !== from ? `ch. ${from}–${to}` : `ch. ${from}`}
+      {end && end !== from ? `ch. ${from}–${end}` : `ch. ${from}`}
     </span>
   )
 }

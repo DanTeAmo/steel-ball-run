@@ -312,22 +312,19 @@ describe('golden.ts against independent references', () => {
     })
     const reported = maxArcDeviation(c)
     // Documented: the page prints `reported` as "at most X % of the rectangle's height".
-    expect(Math.abs(reported - ref) / ref).toBeLessThan(0.15) // passes: ~14 % high, see notes
-    expect(reported).toBeGreaterThanOrEqual(ref) // vertex distance can only over-estimate
+    // Fixed (BUG-019): measured to segments, so it matches the dense reference.
+    expect(Math.abs(reported - ref) / ref).toBeLessThan(0.02)
   })
 
-  it.fails(
-    'CONFIRMED (S4, latent): fibonacciConstruction reports a pole inside its rectangle',
-    () => {
-      // goldenConstruction keeps cutting to 40 iterations; a Fibonacci rectangle is used up
-      // after n cuts, sizes go negative and `pole` runs off to ~1e6.
-      const f = fibonacciConstruction(6)
-      expect(f.pole.x).toBeGreaterThanOrEqual(0)
-      expect(f.pole.x).toBeLessThanOrEqual(f.width)
-      expect(f.pole.y).toBeGreaterThanOrEqual(0)
-      expect(f.pole.y).toBeLessThanOrEqual(f.height)
-    },
-  )
+  it('CONFIRMED (S4, latent): fibonacciConstruction reports a pole inside its rectangle', () => {
+    // goldenConstruction keeps cutting to 40 iterations; a Fibonacci rectangle is used up
+    // after n cuts, sizes go negative and `pole` runs off to ~1e6.
+    const f = fibonacciConstruction(6)
+    expect(f.pole.x).toBeGreaterThanOrEqual(0)
+    expect(f.pole.x).toBeLessThanOrEqual(f.width)
+    expect(f.pole.y).toBeGreaterThanOrEqual(0)
+    expect(f.pole.y).toBeLessThanOrEqual(f.height)
+  })
 })
 
 // ---------------------------------------------------------------------------------------------
@@ -447,33 +444,27 @@ describe('RotationScene', () => {
     scene.dispose()
   })
 
-  it.fails(
-    'CONFIRMED (S3): a second finger (camera gesture) does not fling the ball with the stale, unclamped hand velocity',
-    () => {
-      const { scene, s, frame } = makeScene()
-      s.onPointerDown(pe('pointerdown', 1, 0, 0, 0))
-      s.onPointerMove(pe('pointermove', 1, 12, 0, 1)) // fast drag → hand velocity ≈ 260 rad/s
-      // Finger 1 then rests on the ball for half a second, and finger 2 lands to orbit the camera.
-      s.onPointerDown(pe('pointerdown', 2, 40, 40, 500))
-      const before = s.body.quaternion.clone()
-      frame(1 / 60)
-      // Expected: the ball stays where the hand left it (finger 1 was still; two fingers = camera).
-      expect(angleBetween(before, s.body.quaternion)).toBeLessThan(1e-9)
-      scene.dispose()
-    },
-  )
+  it('CONFIRMED (S3): a second finger (camera gesture) does not fling the ball with the stale, unclamped hand velocity', () => {
+    const { scene, s, frame } = makeScene()
+    s.onPointerDown(pe('pointerdown', 1, 0, 0, 0))
+    s.onPointerMove(pe('pointermove', 1, 12, 0, 1)) // fast drag → hand velocity ≈ 260 rad/s
+    // Finger 1 then rests on the ball for half a second, and finger 2 lands to orbit the camera.
+    s.onPointerDown(pe('pointerdown', 2, 40, 40, 500))
+    const before = s.body.quaternion.clone()
+    frame(1 / 60)
+    // Expected: the ball stays where the hand left it (finger 1 was still; two fingers = camera).
+    expect(angleBetween(before, s.body.quaternion)).toBeLessThan(1e-9)
+    scene.dispose()
+  })
 
-  it.fails(
-    'CONFIRMED (S3): the flick never exceeds FLICK_MAX, even when a 2nd finger ends the drag',
-    () => {
-      const { scene, s } = makeScene()
-      s.onPointerDown(pe('pointerdown', 1, 0, 0, 0))
-      s.onPointerMove(pe('pointermove', 1, 12, 0, 1))
-      s.onPointerDown(pe('pointerdown', 2, 40, 40, 2))
-      expect(s.flick.length()).toBeLessThanOrEqual(30)
-      scene.dispose()
-    },
-  )
+  it('CONFIRMED (S3): the flick never exceeds FLICK_MAX, even when a 2nd finger ends the drag', () => {
+    const { scene, s } = makeScene()
+    s.onPointerDown(pe('pointerdown', 1, 0, 0, 0))
+    s.onPointerMove(pe('pointermove', 1, 12, 0, 1))
+    s.onPointerDown(pe('pointerdown', 2, 40, 40, 2))
+    expect(s.flick.length()).toBeLessThanOrEqual(30)
+    scene.dispose()
+  })
 
   it('dispose() during the download skips parsing and never touches the renderer', async () => {
     const { scene } = makeScene()
@@ -545,52 +536,46 @@ describe('RotationScene', () => {
 // 4. React wrappers
 // ---------------------------------------------------------------------------------------------
 describe('RotationExperiment', () => {
-  it.fails(
-    'CONFIRMED (S4): a scene created while the canvas is off-screen does not start its render loop',
-    async () => {
-      // The viewport observer reports "not visible" before the Three.js chunk has loaded.
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          constructor(private cb: (e: { isIntersecting: boolean }[]) => void) {}
-          observe() {
-            this.cb([{ isIntersecting: false }])
-          }
-          disconnect() {}
-        },
-      )
-      const calls: boolean[] = []
-      const orig = RotationScene.prototype.setRunning
-      vi.spyOn(RotationScene.prototype, 'setRunning').mockImplementation(function (
-        this: RotationScene,
-        on: boolean,
-      ) {
-        calls.push(on)
-        orig.call(this, on)
-      })
-      render(createElement(RotationExperiment))
-      await waitFor(() => expect(calls.length).toBeGreaterThan(0))
-      await act(async () => {})
-      expect(calls.at(-1)).toBe(false)
-    },
-  )
+  it('CONFIRMED (S4): a scene created while the canvas is off-screen does not start its render loop', async () => {
+    // The viewport observer reports "not visible" before the Three.js chunk has loaded.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private cb: (e: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          this.cb([{ isIntersecting: false }])
+        }
+        disconnect() {}
+      },
+    )
+    const calls: boolean[] = []
+    const orig = RotationScene.prototype.setRunning
+    vi.spyOn(RotationScene.prototype, 'setRunning').mockImplementation(function (
+      this: RotationScene,
+      on: boolean,
+    ) {
+      calls.push(on)
+      orig.call(this, on)
+    })
+    render(createElement(RotationExperiment))
+    await waitFor(() => expect(calls.length).toBeGreaterThan(0))
+    await act(async () => {})
+    expect(calls.at(-1)).toBe(false)
+  })
 
-  it.fails(
-    'CONFIRMED (S3, project rule): with prefers-reduced-motion the ball does not start spinning by itself',
-    async () => {
-      vi.stubGlobal('matchMedia', (q: string) => ({
-        matches: q.includes('reduce'),
-        media: q,
-        addEventListener() {},
-        removeEventListener() {},
-      }))
-      const spy = vi.spyOn(RotationScene.prototype, 'setRunning')
-      render(createElement(RotationExperiment))
-      await waitFor(() => expect(spy).toHaveBeenCalled())
-      const p = internals(spy.mock.contexts[0] as RotationScene).params
-      expect(p.paused || p.omega === 0).toBe(true)
-    },
-  )
+  it('CONFIRMED (S3, project rule): with prefers-reduced-motion the ball does not start spinning by itself', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const spy = vi.spyOn(RotationScene.prototype, 'setRunning')
+    render(createElement(RotationExperiment))
+    await waitFor(() => expect(spy).toHaveBeenCalled())
+    const p = internals(spy.mock.contexts[0] as RotationScene).params
+    expect(p.paused || p.omega === 0).toBe(true)
+  })
 })
 
 describe('GoldenRatioExperiment', () => {
@@ -601,15 +586,12 @@ describe('GoldenRatioExperiment', () => {
       (r.getAttribute('fill') ?? '').startsWith('rgba(120,41,232'),
     )
 
-  it.fails(
-    'CONFIRMED (S2): raising "Iterations" above the initial 8 draws the extra squares',
-    () => {
-      const { container } = render(createElement(GoldenRatioExperiment))
-      expect(squares(container)).toHaveLength(8)
-      fireEvent.change(iterations(), { target: { value: '12' } })
-      expect(squares(container)).toHaveLength(12)
-    },
-  )
+  it('CONFIRMED (S2): raising "Iterations" above the initial 8 draws the extra squares', () => {
+    const { container } = render(createElement(GoldenRatioExperiment))
+    expect(squares(container)).toHaveLength(8)
+    fireEvent.change(iterations(), { target: { value: '12' } })
+    expect(squares(container)).toHaveLength(12)
+  })
 
   it('lowering "Iterations" redraws immediately', () => {
     const { container } = render(createElement(GoldenRatioExperiment))
@@ -617,20 +599,17 @@ describe('GoldenRatioExperiment', () => {
     expect(squares(container)).toHaveLength(3)
   })
 
-  it.fails(
-    'CONFIRMED (S3): the Fibonacci tiling at 2 iterations (2 × 1 rectangle) fits inside the figure',
-    () => {
-      const { container } = render(createElement(GoldenRatioExperiment))
-      fireEvent.click(screen.getByRole('button', { name: 'Fibonacci' }))
-      fireEvent.change(iterations(), { target: { value: '2' } })
-      const svg = container.querySelector('svg[role="img"]')!
-      const [vx, , vw] = svg.getAttribute('viewBox')!.split(' ').map(Number)
-      const right = vx! + vw!
-      for (const r of squares(container)) {
-        const x = Number(r.getAttribute('x'))
-        const w = Number(r.getAttribute('width'))
-        expect(x + w).toBeLessThanOrEqual(right)
-      }
-    },
-  )
+  it('CONFIRMED (S3): the Fibonacci tiling at 2 iterations (2 × 1 rectangle) fits inside the figure', () => {
+    const { container } = render(createElement(GoldenRatioExperiment))
+    fireEvent.click(screen.getByRole('button', { name: 'Fibonacci' }))
+    fireEvent.change(iterations(), { target: { value: '2' } })
+    const svg = container.querySelector('svg[role="img"]')!
+    const [vx, , vw] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    const right = vx! + vw!
+    for (const r of squares(container)) {
+      const x = Number(r.getAttribute('x'))
+      const w = Number(r.getAttribute('width'))
+      expect(x + w).toBeLessThanOrEqual(right)
+    }
+  })
 })

@@ -129,7 +129,7 @@ describe('CONFIRMED: spoilers leak through citations and the colophon', () => {
   })
 
   // AboutPage.tsx:127-138 and 165-177 list every source/asset title, ungated.
-  it.fails('About page at ch. 0 must not list Stand names or late characters', async () => {
+  it('About page at ch. 0 must not list Stand names or late characters', async () => {
     const { container } = renderAt('/about', { maxChapter: 0 })
     await screen.findByRole('heading', { level: 1, name: 'About the archive' })
     expect(container.textContent).not.toMatch(
@@ -139,7 +139,7 @@ describe('CONFIRMED: spoilers leak through citations and the colophon', () => {
 })
 
 describe('CONFIRMED: settings from another tab are overwritten (lost update)', () => {
-  it.fails('a stale tab does not clobber progress saved by another tab', async () => {
+  it('a stale tab does not clobber progress saved by another tab', async () => {
     localStorage.setItem(STORAGE_KEY, stored({ maxChapter: 0 }))
     render(
       <SpoilerProvider>
@@ -163,7 +163,7 @@ describe('CONFIRMED: settings from another tab are overwritten (lost update)', (
 describe('CONFIRMED: RootLayout moves focus to <main> on in-section navigation', () => {
   // RootLayout.tsx:14-20 focuses <main> on every pathname change, including picking a stage
   // from the stage list (/race -> /race/:slug), which keeps the same page mounted.
-  it.fails('selecting a stage keeps keyboard focus in the stage list', async () => {
+  it('selecting a stage keeps keyboard focus in the stage list', async () => {
     const { router } = renderAt('/race', { enabled: false })
     const nav = await screen.findByRole('navigation', { name: 'Stages' })
     const link = within(nav).getAllByRole('link')[1]!
@@ -171,5 +171,32 @@ describe('CONFIRMED: RootLayout moves focus to <main> on in-section navigation',
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/race\/.+/))
     await waitFor(() => expect(link).toHaveAttribute('aria-current', 'true'))
     expect(document.activeElement).not.toBe(screen.getByRole('main'))
+  })
+})
+
+describe('Fixed (BUG-020): chapter ranges stop at the reader progress', () => {
+  it('a dossier event whose end lies past progress shows only its start', async () => {
+    renderAt('/dossiers/diego-brando', { maxChapter: 30 })
+    await screen.findByRole('heading', { level: 1 })
+    // Scary Monsters event: ch. 28–31. At ch. 30 the end (31) is still sealed.
+    expect(screen.queryByText('ch. 28–31')).toBeNull()
+    expect(screen.getAllByText('ch. 28').length).toBeGreaterThan(0)
+  })
+})
+
+describe('Fixed (BUG-003): About credits follow reading progress', () => {
+  it('sealed credits stay one click away', async () => {
+    const { container } = renderAt('/about', { maxChapter: 0 })
+    await screen.findByRole('heading', { level: 1, name: 'About the archive' })
+    await userEvent.click(screen.getByRole('button', { name: /show all credits/i }))
+    expect(container.textContent).toMatch(/Ball Breaker/)
+    expect(container.textContent).toMatch(/Lucy Steel/)
+  })
+
+  it('with spoilers off every credit is listed and nothing is sealed', async () => {
+    const { container } = renderAt('/about', { enabled: false })
+    await screen.findByRole('heading', { level: 1, name: 'About the archive' })
+    expect(screen.queryByRole('button', { name: /show all credits/i })).toBeNull()
+    expect(container.textContent).toMatch(/Dirty Deeds Done Dirt Cheap/)
   })
 })
