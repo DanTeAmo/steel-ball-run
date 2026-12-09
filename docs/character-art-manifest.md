@@ -27,7 +27,7 @@ WebP (max 1400 px long side, q80, sharp): `C:\Users\user\steel-ball-run\public\a
 - Orientation: portrait
 - Alternative, not saved: SBR Vol 21 cover (Ball Breaker), Gyro full-body throwing, with a pink scarf and flowers, on a taupe-over-yellow background. https://jojowiki.com/File:JumpComicsSBR21.png (1918×2726)
 
-## 3. johnny-and-gyro (homepage hero)
+## 3. johnny-and-gyro (former homepage hero)
 - Local: `assets-src\characters\johnny-and-gyro.png` (PNG, 1600×2261) → `johnny-and-gyro.webp` (991×1400)
 - Depicts: Johnny (left, behind, horseshoe-star cap) and Gyro (right, front, cowboy hat, green steel balls) reclining large across the frame, about thigh-up. A sepia and sand-gold monochrome palette with green accents. A row of small magenta horse-and-rider silhouettes runs across a desert horizon at the bottom third, above a black band. Bottom strip: "©LUCKY LAND COMMUNICATIONS/集英社" and "Hirohiko Araki 2003" signature. Crop the bottom ~8% if those should not show.
 - Source: Weekly Shōnen Jump 2004 Issue #10, title page (the series debut, SBR Chapter 1). Caption in Johnny's gallery: "Weekly Shonen Jump 2004 Issue #10 (Title Page)". Categories: Images of Johnny Joestar, Images of Gyro Zeppeli, Images of Steel Balls.
@@ -35,7 +35,12 @@ WebP (max 1400 px long side, q80, sharp): `C:\Users\user\steel-ball-run\public\a
 - Direct: https://static.jojowiki.com/images/2/22/latest/20230220082634/WSJ2004No10.png
 - Orientation: portrait
 
-### 3b. johnny-and-gyro-alt
+### 3c. hero-pointing (homepage hero since 2026-12-09)
+- Local: `assets-src\characters\hero-pointing.png` (PNG, 736×965) → `hero-pointing.webp` (714×941, transparent background)
+- Depicts: Gyro in front pointing at the viewer; Johnny (pink star cap) on the left; a blue-haired rider above; a rider in a cap at the bottom; an orange ring of flame. White ground and the white disc inside the ring removed by flood fill (small white highlights kept).
+- Source: supplied by the site owner. Official Araki artwork; the publication has not been identified yet. Possible spoiler: a scaly tail lettered "DIODIO" may hint at Diego's Stand.
+
+### 3b. johnny-and-gyro-alt (not published)
 - Local: `assets-src\characters\johnny-and-gyro-alt.jpg` (JPEG, 2392×3400) → `johnny-and-gyro-alt.webp` (985×1400)
 - Depicts: Gyro striding full-body in the foreground (purple studded vest, black hat). Behind him Johnny rides Slow Dancer (grey spotted horse) in a khaki star outfit. The setting is a stylised teal city street with a red steel tower and a yellow-green fire escape on the right, with a yellow border at the bottom. A busy background. Portrait.
 - Source: Hirohiko Araki JoJo Exhibition 2012 illustration. Caption: "Johnny & Gyro, Hirohiko Araki JoJo Exhibition 2012". Categories: Images of Johnny Joestar, Gyro Zeppeli, Slow Dancer.
