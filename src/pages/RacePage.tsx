@@ -201,7 +201,12 @@ export default function RacePage() {
   const panelOpen = !!(selectedStage || selectedLocation)
   const legendOpen = legendOpenPref ?? wide
   const padding = wide
-    ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: legendHidden || !legendOpen ? 60 : 320 }
+    ? {
+        top: 40,
+        right: panelOpen ? 460 : 60,
+        bottom: 40,
+        left: legendHidden || !legendOpen ? 60 : 320,
+      }
     : { top: 30, right: 30, bottom: 30, left: 30 }
   // The 1890 map frames the route or a stage between the legend, the record (drawer on wide
   // screens) and the controls: zoom on the right, the camera buttons along the bottom.
@@ -441,20 +446,20 @@ export default function RacePage() {
             </ErrorBoundary>
           ) : webgl ? (
             <ErrorBoundary fallback={<MapFailed />}>
-            <Suspense fallback={<MapLoading />}>
-              <RaceMap
-                visibleStages={visibleStages}
-                visibleLocations={visibleLocations}
-                selectedStageId={mapSelectedId}
-                selectedLocationId={selectedLocation?.id ?? null}
-                onSelectStage={selectStage}
-                onSelectLocation={selectLocation}
-                layers={layers}
-                resetToken={resetToken}
-                padding={padding}
-                onModernStatus={setModernStatus}
-              />
-            </Suspense>
+              <Suspense fallback={<MapLoading />}>
+                <RaceMap
+                  visibleStages={visibleStages}
+                  visibleLocations={visibleLocations}
+                  selectedStageId={mapSelectedId}
+                  selectedLocationId={selectedLocation?.id ?? null}
+                  onSelectStage={selectStage}
+                  onSelectLocation={selectLocation}
+                  layers={layers}
+                  resetToken={resetToken}
+                  padding={padding}
+                  onModernStatus={setModernStatus}
+                />
+              </Suspense>
             </ErrorBoundary>
           ) : (
             <div className="absolute inset-0 flex flex-col">
@@ -675,7 +680,6 @@ export default function RacePage() {
             onSetProgress={() => setPanelOpen(true)}
           />
         </div>
-
       </section>
     </div>
   )

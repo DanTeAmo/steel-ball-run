@@ -142,7 +142,9 @@ export default function RelationshipGraph({
     host.addEventListener('wheel', onWheel, { capture: true })
     // Touch: a one-finger swipe that starts on a name or line would be held by Cytoscape (it
     // cancels the touch move). Once the finger travels, keep the moves from it so the page
-    // scrolls; the lift still reaches Cytoscape (ending its gesture) but is not taken as a tap.
+    // scrolls. The real lift is kept from it too: Cytoscape cancels it, and a cancelled lift
+    // after a scroll makes the browser swallow the next tap anywhere on the page. A synthetic
+    // lift ends Cytoscape's gesture instead (and is not taken as a tap).
     let startY = 0
     let startX = 0
     const onStart = (e: TouchEvent) => {
@@ -156,11 +158,19 @@ export default function RelationshipGraph({
       if (!swiping && Math.hypot(t.clientX - startX, t.clientY - startY) > 10) swiping = true
       if (swiping) e.stopPropagation()
     }
+    const onEnd = (e: TouchEvent) => {
+      if (!coarse || !swiping || e.touches.length) return
+      e.stopPropagation()
+      if (typeof TouchEvent === 'function')
+        window.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))
+    }
     host.addEventListener('touchstart', onStart, { capture: true, passive: true })
     host.addEventListener('touchmove', onMove, { capture: true, passive: true })
+    host.addEventListener('touchend', onEnd, { capture: true, passive: true })
     return () => {
       host.removeEventListener('touchstart', onStart, { capture: true })
       host.removeEventListener('touchmove', onMove, { capture: true })
+      host.removeEventListener('touchend', onEnd, { capture: true })
       host.removeEventListener('wheel', onWheel, { capture: true })
       ro.disconnect()
       cy.destroy()
