@@ -99,6 +99,27 @@ test('the rotation experiment reacts to its controls', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('dragging turns the steel ball itself', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/spin/rotational-dynamics')
+  const canvas = page.locator('canvas')
+  await expect(canvas).toBeVisible()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  const reading = page.getByText(/^\d\.\d{3} R$/)
+  const before = await reading.innerText()
+  await canvas.scrollIntoViewIfNeeded()
+  const box = (await canvas.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  await page.mouse.move(cx, cy)
+  await page.mouse.down()
+  await page.mouse.move(cx, cy - box.height * 0.3, { steps: 10 })
+  await page.mouse.up()
+  // Paused, so only the hand can have moved the marked point relative to the axis.
+  await expect(reading).not.toHaveText(before)
+  expect(errors).toEqual([])
+})
+
 test('the spiral generator updates its formula live', async ({ page }) => {
   await page.goto('/spin/spiral-geometry')
   await page.getByRole('button', { name: 'Logarithmic' }).click()

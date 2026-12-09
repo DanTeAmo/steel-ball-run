@@ -99,7 +99,7 @@ export function RotationExperiment() {
             </>
           )}
           <p className="catalog pointer-events-none absolute bottom-2 left-3 bg-ink px-2 text-lime">
-            drag to orbit the camera, scroll to zoom
+            drag the ball to turn it · right-drag or two fingers: camera · scroll to zoom
           </p>
         </div>
         <div className="mt-8 grid gap-8 md:grid-cols-2">

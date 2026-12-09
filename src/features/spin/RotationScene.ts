@@ -35,6 +35,15 @@ const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/steel-ball/steel-bal
 /** Camera the model's author lit it for, and the display pose that matches their renders. */
 const HOME_CAMERA = new THREE.Vector3(2.6, 1.7, 3.4)
 const MODEL_POSE = new THREE.Euler(-0.15, -0.34, 0, 'ZXY')
+/** Hand spin after a flick: e-folding rate (1/s) and a ceiling (rad/s). */
+const FLICK_DAMPING = 2.2
+const FLICK_MAX = 30
+
+interface Drag {
+  id: number
+  last: THREE.Vector3 // previous point on the virtual trackball, camera space
+  time: number
+}
 
 const TRAIL = 720
 /** Marker sits on the sphere at latitude 35°, longitude 20° of the body frame. */
@@ -68,6 +77,11 @@ export class RotationScene {
     new THREE.Matrix4().lookAt(HOME_CAMERA, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)),
   )
   private raf = 0
+  /** The ball held by one pointer; it ignores the simulated spin while held. */
+  private drag: Drag | null = null
+  private pointers = new Set<number>()
+  /** World-space angular velocity left by the hand after a flick (rad/s). */
+  private flick = new THREE.Vector3()
   private running = false
   private disposables: { dispose: () => void }[] = []
   private params: SceneParams
@@ -107,6 +121,14 @@ export class RotationScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
     this.controls.enablePan = false
+    // One finger or the left button turn the ball itself (see onPointerDown). The camera keeps
+    // the right button and two fingers; the wheel and a pinch still zoom.
+    this.controls.mouseButtons = {
+      LEFT: null,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE,
+    }
+    this.controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }
     this.controls.minDistance = 2.4
     this.controls.maxDistance = 9
     this.controls.addEventListener('change', () => this.renderOnce())
@@ -181,6 +203,13 @@ export class RotationScene {
     ;(grid.material as THREE.Material).toneMapped = false
     this.disposables.push(grid.geometry, grid.material as THREE.Material)
     this.scene.add(this.axesGroup)
+
+    const canvas = this.renderer.domElement
+    canvas.style.cursor = 'grab'
+    canvas.addEventListener('pointerdown', this.onPointerDown)
+    canvas.addEventListener('pointermove', this.onPointerMove)
+    canvas.addEventListener('pointerup', this.onPointerUp)
+    canvas.addEventListener('pointercancel', this.onPointerUp)
 
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(host)
@@ -261,6 +290,7 @@ export class RotationScene {
     this.axesGroup.visible = p.showAxes
     this.axisLine.visible = p.showAxes
     this.trail.visible = p.showTrail
+    this.marker.visible = p.showTrail // the marked point belongs to its trajectory
     this.updateTelemetry()
     this.renderOnce()
   }
@@ -270,8 +300,80 @@ export class RotationScene {
     this.trail.geometry.setDrawRange(0, 0)
   }
 
+  // --- Direct manipulation: a virtual trackball centred on the ball's image. The point under the
+  // pointer stays under it, so the axis is whatever the gesture implies: dragging across the
+  // face turns the ball about an axis in the screen plane, circling near the rim turns it about
+  // the line of sight. Both keep the ball's centre fixed. ---
+
+  /** Pointer position → unit vector on the trackball, in camera space (Holroyd's sheet). */
+  private trackball(clientX: number, clientY: number) {
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const toPx = (v: THREE.Vector3) =>
+      new THREE.Vector2(
+        rect.left + ((v.x + 1) / 2) * rect.width,
+        rect.top + ((1 - v.y) / 2) * rect.height,
+      )
+    const centre = toPx(new THREE.Vector3().project(this.camera))
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion)
+    const radius = Math.max(24, toPx(right.project(this.camera)).distanceTo(centre))
+    const x = (clientX - centre.x) / radius
+    const y = -(clientY - centre.y) / radius
+    const d2 = x * x + y * y
+    const z = d2 <= 0.5 ? Math.sqrt(1 - d2) : 0.5 / Math.sqrt(d2)
+    return new THREE.Vector3(x, y, z).normalize()
+  }
+
+  private onPointerDown = (e: PointerEvent) => {
+    this.pointers.add(e.pointerId)
+    if (this.pointers.size > 1) {
+      this.drag = null // a second finger hands over to the camera
+      return
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    this.renderer.domElement.setPointerCapture(e.pointerId)
+    this.renderer.domElement.style.cursor = 'grabbing'
+    this.flick.set(0, 0, 0)
+    this.drag = { id: e.pointerId, last: this.trackball(e.clientX, e.clientY), time: e.timeStamp }
+  }
+
+  private onPointerMove = (e: PointerEvent) => {
+    const drag = this.drag
+    if (!drag || e.pointerId !== drag.id) return
+    const next = this.trackball(e.clientX, e.clientY)
+    // Camera-space turn from the last point to this one, carried into world space.
+    const turn = new THREE.Quaternion().setFromUnitVectors(drag.last, next)
+    const cam = this.camera.quaternion
+    turn.premultiply(cam).multiply(cam.clone().invert())
+    this.body.quaternion.premultiply(turn).normalize()
+    // Track the hand's angular velocity so a flick can carry on after release.
+    const dt = Math.max(1e-3, (e.timeStamp - drag.time) / 1000)
+    const angle = 2 * Math.acos(Math.min(1, Math.abs(turn.w)))
+    if (angle > 1e-6) {
+      const axis = new THREE.Vector3(turn.x, turn.y, turn.z).normalize()
+      if (turn.w < 0) axis.negate()
+      this.flick.lerp(axis.multiplyScalar(angle / dt), 0.5)
+    }
+    drag.last = next
+    drag.time = e.timeStamp
+    this.pushTrail()
+    this.updateTelemetry()
+    this.renderOnce()
+  }
+
+  private onPointerUp = (e: PointerEvent) => {
+    this.pointers.delete(e.pointerId)
+    const drag = this.drag
+    if (!drag || e.pointerId !== drag.id) return
+    // A hand that stopped before letting go leaves the ball still.
+    if (e.type === 'pointercancel' || e.timeStamp - drag.time > 80) this.flick.set(0, 0, 0)
+    if (this.flick.length() > FLICK_MAX) this.flick.setLength(FLICK_MAX)
+    this.drag = null
+    this.renderer.domElement.style.cursor = 'grab'
+  }
+
   /** Back to the initial orientation and camera. */
   reset() {
+    this.flick.set(0, 0, 0)
     this.body.quaternion.identity()
     this.telemetry.angle = 0
     this.camera.position.copy(HOME_CAMERA)
@@ -295,13 +397,26 @@ export class RotationScene {
     if (!this.running) return
     this.raf = requestAnimationFrame(this.loop)
     const dt = Math.min(0.05, this.timer.update().getDelta())
-    if (!this.params.paused && this.params.omega > 0) {
+    let moved = false
+    if (!this.drag && this.flick.lengthSq() > 1e-6) {
+      const speed = this.flick.length()
+      const q = new THREE.Quaternion().setFromAxisAngle(
+        this.flick.clone().divideScalar(speed),
+        speed * dt,
+      )
+      this.body.quaternion.premultiply(q)
+      this.flick.multiplyScalar(Math.exp(-FLICK_DAMPING * dt))
+      if (this.flick.lengthSq() < 0.0025) this.flick.set(0, 0, 0)
+      moved = true
+    }
+    if (!this.drag && !this.params.paused && this.params.omega > 0) {
       const dAngle = this.params.omega * this.params.direction * dt
       const q = new THREE.Quaternion().setFromAxisAngle(AXES[this.params.axis], dAngle)
       this.body.quaternion.premultiply(q)
       this.telemetry.angle += Math.abs(dAngle)
-      this.pushTrail()
+      moved = true
     }
+    if (moved) this.pushTrail()
     this.controls.update()
     this.updateTelemetry()
     this.renderer.render(this.scene, this.camera)
@@ -338,6 +453,11 @@ export class RotationScene {
     this.disposed = true
     this.setRunning(false)
     this.ro.disconnect()
+    const canvas = this.renderer.domElement
+    canvas.removeEventListener('pointerdown', this.onPointerDown)
+    canvas.removeEventListener('pointermove', this.onPointerMove)
+    canvas.removeEventListener('pointerup', this.onPointerUp)
+    canvas.removeEventListener('pointercancel', this.onPointerUp)
     this.controls.dispose()
     for (const d of this.disposables) d.dispose()
     this.scene.environment = null
