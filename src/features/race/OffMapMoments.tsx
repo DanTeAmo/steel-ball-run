@@ -43,7 +43,7 @@ export function OffMapMoments({
                 aria-expanded={open === m.id}
                 onClick={() => setOpen((o) => (o === m.id ? null : m.id))}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(m.id)}
-                className="p-0.5"
+                className="p-0.5 pointer-coarse:p-2.5"
               >
                 <svg
                   viewBox="0 0 24 24"

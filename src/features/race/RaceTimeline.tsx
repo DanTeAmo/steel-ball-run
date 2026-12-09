@@ -56,7 +56,7 @@ export function RaceTimeline({
               <button
                 type="button"
                 onClick={onSetProgress}
-                className="underline underline-offset-2 hover:text-lime"
+                className="-my-2 inline-block px-1 py-2 underline underline-offset-2 hover:text-lime pointer-coarse:py-3"
               >
                 change
               </button>
@@ -142,7 +142,7 @@ export function RaceTimeline({
           max={Math.max(1, limit)}
           value={Math.max(1, Math.min(viewChapter, limit))}
           onChange={(e) => onViewChapter(Number(e.target.value))}
-          className="scrubber mt-4 w-full"
+          className="scrubber mt-4 w-full pointer-coarse:min-h-11"
           style={{ width: `${Math.min(100, Math.max(6, X(Math.max(1, limit)) + 1.2))}%` }}
           aria-valuetext={`Chapter ${viewChapter}`}
         />

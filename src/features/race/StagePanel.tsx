@@ -21,7 +21,8 @@ export function StagePanel({
   onSelectLocation,
 }: {
   stage: RaceStage
-  onClose: () => void
+  /** Omitted when a StageNav (which has its own close button) sits above the record. */
+  onClose?: () => void
   onSelectLocation: (id: string) => void
 }) {
   const { canSee } = useSpoilers()
@@ -45,11 +46,15 @@ export function StagePanel({
         <div>
           <p
             aria-hidden="true"
-            className="poster outline-text -mb-4 text-[8.5rem] leading-[0.8] [--stroke:#c92c48] [-webkit-text-stroke-width:3px]"
+            className="poster outline-text -mb-4 text-[clamp(6rem,28vw,8.5rem)] leading-[0.8] [--stroke:#c92c48] [-webkit-text-stroke-width:3px]"
           >
             {String(stage.number).padStart(2, '0')}
           </p>
-          <h2 id={`stage-${stage.id}`} className="poster relative text-6xl leading-[0.85]">
+          <h2
+            id={`stage-${stage.id}`}
+            tabIndex={-1}
+            className="poster relative text-[clamp(2.75rem,12vw,3.75rem)] leading-[0.85] outline-none"
+          >
             {stage.title}
           </h2>
           <p className="catalog mt-2">
@@ -57,14 +62,16 @@ export function StagePanel({
             <ChapterTag from={stage.startChapter} to={stage.endChapter} />
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="poster border-[3px] border-ink bg-lime px-2 py-0.5 text-lg hover:bg-ink hover:text-lime"
-          aria-label="Close stage record"
-        >
-          close
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="poster min-h-11 border-[3px] border-ink bg-lime px-3 text-lg hover:bg-ink hover:text-lime"
+            aria-label="Close stage record"
+          >
+            close
+          </button>
+        )}
       </header>
 
       {photo && (
@@ -148,7 +155,7 @@ export function StagePanel({
                   {e.locationId && (
                     <button
                       type="button"
-                      className="link-archive mt-1 text-xs"
+                      className="link-archive mt-1 inline-block py-2 text-xs"
                       onClick={() => onSelectLocation(e.locationId!)}
                     >
                       Show {getLocation(e.locationId)?.name} on the map
@@ -208,13 +215,94 @@ export function StagePanel({
   )
 }
 
+/**
+ * Previous / next among the stages the reader may open (sealed ones are skipped, so the buttons
+ * never name them), plus "show on map" and close. Sticky at the top of the record.
+ */
+export function StageNav({
+  current,
+  prev,
+  next,
+  hrefFor,
+  onGo,
+  onShowOnMap,
+  onClose,
+  className = '',
+}: {
+  current: RaceStage
+  prev: RaceStage | null
+  next: RaceStage | null
+  hrefFor: (s: RaceStage) => string
+  /** Called after following prev/next (the link itself changes the selection). */
+  onGo?: () => void
+  /** Brings the map (and the stage on it) back into view; shown where the map can scroll away. */
+  onShowOnMap?: () => void
+  onClose: () => void
+  className?: string
+}) {
+  const step = (s: RaceStage | null, dir: 'prev' | 'next') =>
+    s ? (
+      <Link
+        to={hrefFor(s)}
+        onClick={onGo}
+        preventScrollReset
+        aria-label={`${dir === 'prev' ? 'Previous' : 'Next'} stage: ${s.number}, ${s.from} to ${s.to}`}
+        className={`poster flex min-h-11 min-w-11 items-center gap-1 px-2 text-xl leading-none hover:bg-lime ${dir === 'next' ? 'flex-row-reverse' : ''}`}
+      >
+        <span aria-hidden="true" className="text-2xl">
+          {dir === 'prev' ? '‹' : '›'}
+        </span>
+        <span aria-hidden="true">{String(s.number).padStart(2, '0')}</span>
+      </Link>
+    ) : (
+      <span
+        aria-hidden="true"
+        className="poster flex min-h-11 min-w-11 items-center justify-center px-2 text-xl text-ink/25"
+      >
+        {dir === 'prev' ? '‹' : '›'}
+      </span>
+    )
+  return (
+    <nav
+      aria-label="Stage record"
+      className={`sticky top-0 z-10 flex items-stretch border-b-[3px] border-ink bg-ivory ${className}`}
+    >
+      {step(prev, 'prev')}
+      <p className="catalog flex flex-1 items-center justify-center border-x-[3px] border-ink px-2 text-center">
+        Stage {current.number}
+        <span className="text-dust">&nbsp;/ 9</span>
+      </p>
+      {step(next, 'next')}
+      {onShowOnMap && (
+        <button
+          type="button"
+          onClick={onShowOnMap}
+          className="poster flex min-h-11 items-center border-l-[3px] border-ink px-3 text-lg leading-none hover:bg-lime"
+        >
+          Map
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close stage record"
+        className="grid min-h-11 min-w-11 place-items-center border-l-[3px] border-ink bg-ink text-lime hover:bg-crimson"
+      >
+        <svg viewBox="0 0 12 12" className="size-3.5" aria-hidden="true">
+          <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="2.2" fill="none" />
+        </svg>
+      </button>
+    </nav>
+  )
+}
+
 function PlaceRow({ loc, onSelect }: { loc: Location; onSelect: () => void }) {
   return (
     <>
       <button
         type="button"
         onClick={onSelect}
-        className="flex w-full items-baseline justify-between gap-3 py-2 text-left hover:text-blood"
+        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 py-2 text-left hover:text-blood"
       >
         <span>
           {loc.name}
@@ -241,7 +329,7 @@ export function LocationPanel({ loc, onClose }: { loc: Location; onClose: () => 
         <button
           type="button"
           onClick={onClose}
-          className="catalog p-1 hover:text-blood"
+          className="catalog grid min-h-11 min-w-11 place-items-center border-[3px] border-ink px-2 hover:bg-lime"
           aria-label="Close place record"
         >
           close

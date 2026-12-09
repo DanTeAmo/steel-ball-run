@@ -1,10 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router'
 import { events, getLocation, getStage, getStageBySlug, locations, stages } from '../data'
 import { useSpoilers } from '../features/spoilers/useSpoilers'
 import { TOTAL_CHAPTERS } from '../features/spoilers/spoilerStore'
 import { ProgressPrompt } from '../features/spoilers/ProgressPrompt'
-import { StagePanel, LocationPanel } from '../features/race/StagePanel'
+import { StagePanel, LocationPanel, StageNav } from '../features/race/StagePanel'
 import { RaceTimeline } from '../features/race/RaceTimeline'
 import { ArchiveMapSvg } from '../features/race/ArchiveMapSvg'
 import { moments } from '../features/race/moments'
@@ -16,6 +16,8 @@ import { pad2 } from '../utils/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { usePersistedState } from '../hooks/usePersistedState'
+import { usePrefersReducedMotion } from '../hooks/motion'
+import { ErrorBoundary } from '../components/ui/ErrorBoundary'
 
 const RaceMap = lazy(() => import('../features/race/RaceMap'))
 const AntiqueMap = lazy(() => import('../features/race/AntiqueMap'))
@@ -26,6 +28,14 @@ export default function RacePage() {
   const navigate = useNavigate()
   const { settings, canSee, reveal, setPanelOpen } = useSpoilers()
   const wide = useMediaQuery('(min-width: 1024px)')
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const reduced = usePrefersReducedMotion()
+  // Touch screens: the map starts in "two fingers" mode so a swipe scrolls the page; this switch
+  // gives one finger to the map until switched back.
+  const [mapUnlocked, setMapUnlocked] = useState(false)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const [recentre, setRecentre] = useState(0)
 
   const limit = settings.enabled ? settings.maxChapter : TOTAL_CHAPTERS
   // The scrubber follows the reader's limit until moved; a new limit resets it.
@@ -55,9 +65,44 @@ export default function RacePage() {
   const placeId = search.get('place')
   const selectedLocation = placeId ? (getLocation(placeId) ?? null) : null
 
-  useDocumentTitle(selectedStage ? `${selectedStage.title} — The Race` : 'The Race')
-
   const stageKnown = (id: string, start: number) => canSee(start, `stage:${id}`)
+  const selectedKnown = !!selectedStage && stageKnown(selectedStage.id, selectedStage.startChapter)
+  // A sealed stage reached by a direct link is named only by its number.
+  useDocumentTitle(
+    selectedStage
+      ? `${selectedKnown ? selectedStage.title : `Stage ${selectedStage.number}`} — The Race`
+      : 'The Race',
+  )
+  // Previous / next among the stages the reader may open, in race order.
+  const knownStages = stages.filter((s) => stageKnown(s.id, s.startChapter))
+  const knownIdx = selectedStage ? knownStages.findIndex((s) => s.id === selectedStage.id) : -1
+  const prevStage = knownIdx > 0 ? knownStages[knownIdx - 1]! : null
+  const nextStage = knownIdx >= 0 ? (knownStages[knownIdx + 1] ?? null) : null
+  // The map id handed to the map: a sealed selection is never drawn or framed.
+  const mapSelectedId = selectedKnown ? selectedStage!.id : null
+
+  /**
+   * Stacked layout: after a selection, show the map with the start of the record under it —
+   * scrolls only when the map top is off screen or the record would start below the fold.
+   */
+  const revealMap = () => {
+    if (wide) return
+    requestAnimationFrame(() => {
+      const el = mapRef.current
+      const box = mapBoxRef.current
+      if (!el || !box) return
+      const top = el.getBoundingClientRect().top
+      const bottom = box.getBoundingClientRect().bottom
+      if (top < -40 || bottom + 120 > window.innerHeight)
+        el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+    })
+  }
+  // A direct link to a stage on a phone: open on the map and its record, not the page header.
+  const firstSlug = useRef(stageSlug)
+  useEffect(() => {
+    if (firstSlug.current && !wide && selectedKnown) revealMap()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const revealedStageIds = useMemo(
     () =>
       new Set(stages.filter((s) => settings.revealed.includes(`stage:${s.id}`)).map((s) => s.id)),
@@ -68,10 +113,11 @@ export default function RacePage() {
     () =>
       stages.filter(
         (s) =>
-          (s.startChapter <= view || revealedStageIds.has(s.id)) &&
+          // The open stage stays drawn even when the "map at chapter" scrubber is before it.
+          (s.startChapter <= view || revealedStageIds.has(s.id) || s.id === mapSelectedId) &&
           (!onlySelected || !selectedStageId || s.id === selectedStageId),
       ),
-    [view, revealedStageIds, onlySelected, selectedStageId],
+    [view, revealedStageIds, onlySelected, selectedStageId, mapSelectedId],
   )
   const visibleLocations = useMemo(() => {
     // Places keep their own gate on a visible stage (BUG-009); a stage the reader unsealed by
@@ -135,29 +181,40 @@ export default function RacePage() {
 
   const selectStage = (id: string) => {
     const s = stages.find((x) => x.id === id)
-    if (s) navigate(withMap(`/race/${s.slug}`))
+    if (!s) return
+    // Same page, new selection: keep the scroll position (the router would jump to the top).
+    navigate(withMap(`/race/${s.slug}`), { preventScrollReset: true })
+    revealMap()
   }
   const selectLocation = (id: string) => {
     const next = new URLSearchParams(search)
     next.set('place', id)
-    setSearch(next)
+    setSearch(next, { preventScrollReset: true })
   }
   const closeLocation = () => {
     const next = new URLSearchParams(search)
     next.delete('place')
-    setSearch(next)
+    setSearch(next, { preventScrollReset: true })
   }
 
   const journey = journeyProgress(limit)
   const panelOpen = !!(selectedStage || selectedLocation)
   const legendOpen = legendOpenPref ?? wide
   const padding = wide
-    ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: legendHidden ? 60 : 320 }
+    ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: legendHidden || !legendOpen ? 60 : 320 }
     : { top: 30, right: 30, bottom: 30, left: 30 }
-  // The 1890 map frames a stage between the legend (open by default on wide screens) and the record.
+  // The 1890 map frames the route or a stage between the legend, the record (drawer on wide
+  // screens) and the controls: zoom on the right, the camera buttons along the bottom.
   const antiquePadding = wide
-    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: legendHidden ? 10 : 300 }
-    : { top: 10, right: 10, bottom: 10, left: 10 }
+    ? {
+        top: 16,
+        // The drawer: 420 px wide, 64 px from the edge (clear of the zoom buttons), plus air.
+        right: panelOpen ? 496 : 60,
+        bottom: 64,
+        left: legendHidden || !legendOpen ? 16 : 296,
+      }
+    : { top: 56, right: 56, bottom: 64, left: 8 }
+  const closeStage = () => navigate(withMap('/race'), { preventScrollReset: true })
 
   const panel = selectedLocation ? (
     canSee(selectedLocation.chapter, `place:${selectedLocation.id}`) ||
@@ -173,17 +230,35 @@ export default function RacePage() {
     )
   ) : selectedStage ? (
     stageKnown(selectedStage.id, selectedStage.startChapter) ? (
-      <StagePanel
-        stage={selectedStage}
-        onClose={() => navigate(withMap('/race'))}
-        onSelectLocation={selectLocation}
-      />
+      <>
+        <StageNav
+          current={selectedStage}
+          prev={prevStage}
+          next={nextStage}
+          hrefFor={(s) => withMap(`/race/${s.slug}`)}
+          onGo={revealMap}
+          onShowOnMap={
+            wide
+              ? undefined
+              : () => {
+                  setRecentre((t) => t + 1)
+                  mapRef.current?.scrollIntoView({
+                    block: 'start',
+                    behavior: reduced ? 'auto' : 'smooth',
+                  })
+                }
+          }
+          onClose={closeStage}
+          className={wide ? '-mx-6 -mt-6 mb-5' : '-mx-4 -mt-4 mb-5'}
+        />
+        <StagePanel stage={selectedStage} onSelectLocation={selectLocation} />
+      </>
     ) : (
       <SealedRecord
         label={`Stage ${selectedStage.number}`}
         chapter={selectedStage.startChapter}
         onReveal={() => reveal(`stage:${selectedStage.id}`)}
-        onClose={() => navigate(withMap('/race'))}
+        onClose={closeStage}
       />
     )
   ) : null
@@ -194,12 +269,12 @@ export default function RacePage() {
     // Mobile order: intro, map, stage list. Desktop: intro and list in the left column, map right.
     <div className="flex flex-col lg:grid lg:h-[calc(100vh-4rem)] lg:grid-cols-[minmax(340px,400px)_1fr] lg:grid-rows-[auto_1fr]">
       <header className="on-coal relative order-1 overflow-hidden bg-crimson text-ivory lg:col-start-1 lg:row-start-1 lg:border-r-[3px] lg:border-ink">
-        <div className="px-4 pt-8 pb-6 sm:px-8">
+        <div className="px-4 pt-5 pb-5 sm:px-8 sm:pt-8 sm:pb-6">
           <p className="font-mono text-xs">Section 01 — Manga cartography</p>
-          <h1 className="poster mt-1 text-[7rem] leading-[0.78] [text-shadow:5px_5px_0_#121116]">
+          <h1 className="poster mt-1 text-[clamp(4.5rem,24vw,7rem)] leading-[0.78] [text-shadow:5px_5px_0_#121116]">
             The Race
           </h1>
-          <p className="mt-4 max-w-[44ch] text-[0.95rem] leading-relaxed">
+          <p className="mt-3 max-w-[44ch] text-[0.95rem] leading-relaxed sm:mt-4">
             From San Diego Beach on September 25, 1890, to Trinity Church in Manhattan: about
             6,000&nbsp;km in nine stages. Select a stage to follow it on the map.
           </p>
@@ -249,6 +324,8 @@ export default function RacePage() {
                 {known ? (
                   <Link
                     to={withMap(`/race/${s.slug}`)}
+                    onClick={revealMap}
+                    preventScrollReset
                     aria-current={active ? 'true' : undefined}
                     className={`group grid grid-cols-[4.5rem_1fr] items-center gap-x-3 px-4 py-3 transition-colors sm:px-6 ${
                       active ? 'bg-ink text-ivory' : 'hover:bg-lime'
@@ -302,26 +379,73 @@ export default function RacePage() {
         className="relative order-2 flex flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0"
         aria-label="Map"
       >
-        <div className="relative h-[62vh] min-h-[380px] bg-cobalt lg:h-auto lg:flex-1">
+        {/* Stacked layout: how to use the map, and on touch screens the switch that hands one
+            finger to the map (by default one finger scrolls the page, two move the map). */}
+        {!wide && (
+          <div
+            ref={mapRef}
+            className="flex min-h-11 scroll-mt-0 items-stretch justify-between gap-2 bg-ink text-ivory"
+          >
+            <p className="flex items-center px-4 py-1.5 text-[0.8rem] leading-snug">
+              {mapView === '1890'
+                ? coarse
+                  ? mapUnlocked
+                    ? 'One finger moves the map. Tap a number to open a stage.'
+                    : 'Tap a number to open a stage. Two fingers move the map.'
+                  : 'Click a number to open a stage. Drag to move; Ctrl + scroll zooms.'
+                : coarse
+                  ? 'Tap the route to open a stage. Two fingers move the map.'
+                  : 'Click the route to open a stage.'}
+            </p>
+            {coarse && mapView === '1890' && (
+              <button
+                type="button"
+                aria-pressed={mapUnlocked}
+                onClick={() => setMapUnlocked((u) => !u)}
+                className={`poster flex shrink-0 items-center gap-2 border-l-[3px] border-ink px-3 text-lg leading-none ${mapUnlocked ? 'bg-lime text-ink' : 'bg-crimson text-ivory'}`}
+              >
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+                  <path
+                    d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+                {mapUnlocked ? 'Done' : 'Move map'}
+              </button>
+            )}
+          </div>
+        )}
+        <div
+          ref={mapBoxRef}
+          className="relative h-[clamp(300px,min(64svh,118vw),560px)] bg-cobalt lg:h-auto lg:flex-1"
+        >
           {mapView === '1890' ? (
-            <Suspense fallback={<MapLoading />}>
-              <AntiqueMap
-                stages={visibleStages}
-                moments={mapMoments}
-                sealedIds={sealedMomentIds}
-                onRevealMoment={revealMoment}
-                selectedStageId={selectedStage?.id ?? null}
-                onSelectStage={selectStage}
-                resetToken={resetToken}
-                padding={antiquePadding}
-              />
-            </Suspense>
+            <ErrorBoundary fallback={<MapFailed />}>
+              <Suspense fallback={<MapLoading />}>
+                <AntiqueMap
+                  stages={visibleStages}
+                  moments={mapMoments}
+                  sealedIds={sealedMomentIds}
+                  onRevealMoment={revealMoment}
+                  selectedStageId={mapSelectedId}
+                  onSelectStage={selectStage}
+                  resetToken={resetToken}
+                  recentreToken={recentre}
+                  padding={antiquePadding}
+                  wheelNeedsModifier={!wide}
+                  unlocked={mapUnlocked}
+                />
+              </Suspense>
+            </ErrorBoundary>
           ) : webgl ? (
+            <ErrorBoundary fallback={<MapFailed />}>
             <Suspense fallback={<MapLoading />}>
               <RaceMap
                 visibleStages={visibleStages}
                 visibleLocations={visibleLocations}
-                selectedStageId={selectedStage?.id ?? null}
+                selectedStageId={mapSelectedId}
                 selectedLocationId={selectedLocation?.id ?? null}
                 onSelectStage={selectStage}
                 onSelectLocation={selectLocation}
@@ -331,6 +455,7 @@ export default function RacePage() {
                 onModernStatus={setModernStatus}
               />
             </Suspense>
+            </ErrorBoundary>
           ) : (
             <div className="absolute inset-0 flex flex-col">
               <p className="bg-coal px-4 py-2 text-sm text-paper">
@@ -351,7 +476,7 @@ export default function RacePage() {
           {legendHidden ? (
             <button
               type="button"
-              className="poster absolute top-3 left-3 z-10 border-[3px] border-ink bg-ivory px-3 py-1.5 text-base shadow-[4px_4px_0_#121116] hover:bg-lime"
+              className="poster absolute top-3 left-3 z-10 min-h-11 border-[3px] border-ink bg-ivory px-3 py-1.5 text-base shadow-[4px_4px_0_#121116] hover:bg-lime"
               onClick={() => setLegendHidden(false)}
             >
               Show legend
@@ -366,8 +491,10 @@ export default function RacePage() {
                   if (o !== legendOpen) setLegendOpenPref(o)
                 }}
               >
-                <summary className="poster flex cursor-pointer list-none items-center justify-between gap-2 bg-ink py-2 pr-12 pl-3 text-xl text-lime">
-                  <span>Legend &amp; layers</span>
+                <summary className="poster flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 bg-ink py-1.5 pr-14 pl-3 text-xl text-lime">
+                  <span>
+                    Legend<span className="hidden sm:inline"> &amp; layers</span>
+                  </span>
                 </summary>
                 <div className="space-y-3 px-3 pt-3 pb-3">
                   {mapView === '1890' ? (
@@ -466,7 +593,7 @@ export default function RacePage() {
                   {(webgl || mapView === '1890') && (
                     <button
                       type="button"
-                      className="btn !min-h-8 w-full justify-center !py-1 !text-sm"
+                      className="btn !min-h-8 w-full justify-center !py-1 !text-sm pointer-coarse:!min-h-11"
                       onClick={() => setResetToken((t) => t + 1)}
                     >
                       Reset map view
@@ -477,7 +604,7 @@ export default function RacePage() {
               {/* Beside <summary>, not in it (a control within a control); also shown when closed. */}
               <button
                 type="button"
-                className="absolute top-2 right-3 grid size-7 shrink-0 place-items-center border-2 border-lime text-lime hover:bg-lime hover:text-ink"
+                className="absolute top-[3px] right-[3px] grid size-11 shrink-0 place-items-center text-lime hover:bg-lime hover:text-ink"
                 aria-label="Hide legend"
                 onClick={(e) => {
                   e.preventDefault()
@@ -500,8 +627,8 @@ export default function RacePage() {
           >
             {(
               [
-                ['1890', '1890 map'],
-                ['modern', 'Modern map'],
+                ['1890', '1890'],
+                ['modern', 'Modern'],
               ] as const
             ).map(([v, l]) => (
               <button
@@ -509,20 +636,25 @@ export default function RacePage() {
                 type="button"
                 aria-pressed={mapView === v}
                 onClick={() => setMapView(v)}
-                className={`poster px-3 py-1.5 text-base ${mapView === v ? 'bg-ink text-lime' : 'hover:bg-lime'}`}
+                className={`poster min-h-11 px-3 py-1.5 text-base ${mapView === v ? 'bg-ink text-lime' : 'hover:bg-lime'}`}
               >
                 {l}
+                <span className="hidden sm:inline"> map</span>
               </button>
             ))}
           </div>
 
           {/* Detail drawer (desktop) */}
           {panel && wide && (
-            <div className="absolute top-3 right-14 z-10 max-h-[calc(100%-1.5rem)] w-[420px] overflow-y-auto border-[3px] border-ink bg-ivory p-6 shadow-[10px_10px_0_#121116]">
+            <div className="absolute top-3 right-16 z-10 max-h-[calc(100%-1.5rem)] w-[420px] overflow-y-auto border-[3px] border-ink bg-ivory p-6 shadow-[10px_10px_0_#121116]">
               {panel}
             </div>
           )}
         </div>
+
+        {panel && !wide && (
+          <div className="border-t-[3px] border-ink bg-ivory px-4 pt-4 pb-8">{panel}</div>
+        )}
 
         <OffMapMoments
           moments={stageMoments.filter((m) => m.placement === 'unmapped')}
@@ -544,9 +676,6 @@ export default function RacePage() {
           />
         </div>
 
-        {panel && !wide && (
-          <div className="border-t-[3px] border-ink bg-ivory px-4 py-6">{panel}</div>
-        )}
       </section>
     </div>
   )
@@ -576,7 +705,7 @@ function LayerToggle({
   onChange: (v: boolean) => void
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2">
+    <label className="flex cursor-pointer items-center gap-2 pointer-coarse:min-h-11">
       <input
         type="checkbox"
         className="accent-blood"
@@ -585,6 +714,18 @@ function LayerToggle({
       />
       {label}
     </label>
+  )
+}
+
+function MapFailed() {
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-ivory p-6">
+      <p role="status" className="max-w-[40ch] text-sm leading-relaxed">
+        <span className="poster block text-2xl">The map could not load.</span>
+        Every stage and its record are still in the list of stages; reload the page to try the map
+        again.
+      </p>
+    </div>
   )
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ControlGroup, Reading, Segmented, Slider, Toggle } from '../../components/ui/Controls'
 import { useInView, usePrefersReducedMotion } from '../../hooks/motion'
 import { hasWebGL } from '../../utils/webgl'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { MoireRings } from '../../components/graphics/OpArt'
 import type { AxisKey, RotationScene, SceneParams, Telemetry } from './RotationScene'
 import { prefetchSteelBall } from './steelBallAsset'
@@ -31,6 +32,28 @@ export function RotationExperiment() {
   const [tele, setTele] = useState<Telemetry>({ angle: 0, rPerp: 0, model: 'loading' })
   const [failed, setFailed] = useState(() => !hasWebGL())
   const inView = useInView(host)
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const [wheelHint, setWheelHint] = useState(false)
+  // A plain mouse wheel over the ball scrolls the page; Ctrl/⌘ + wheel (or a trackpad pinch,
+  // which arrives as Ctrl + wheel) zooms the camera. Stopped in the capture phase, before the
+  // orbit controls on the canvas see it.
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    let t = 0
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return
+      e.stopPropagation()
+      setWheelHint(true)
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setWheelHint(false), 1600)
+    }
+    el.addEventListener('wheel', onWheel, { capture: true })
+    return () => {
+      el.removeEventListener('wheel', onWheel, { capture: true })
+      window.clearTimeout(t)
+    }
+  }, [failed])
   const set = <K extends keyof SceneParams>(k: K, v: SceneParams[K]) =>
     setP((o) => ({ ...o, [k]: v }))
 
@@ -94,8 +117,9 @@ export function RotationExperiment() {
   const period = p.omega > 0 ? (2 * Math.PI) / p.omega : Infinity
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[1fr_22rem]">
-      <div>
+    // Phones: ball, then its controls, then the formulas. Wide screens: controls in a side column.
+    <div className="grid gap-8 xl:grid-cols-[1fr_22rem] xl:grid-rows-[auto_1fr]">
+      <div className="xl:col-start-1 xl:row-start-1">
         <div className="relative isolate aspect-[4/3] max-h-[78vh] w-full overflow-hidden border-[3px] border-ivory bg-lime shadow-[12px_12px_0_#7829e8] sm:aspect-[16/10]">
           {failed ? (
             <div className="absolute inset-0 grid place-items-center p-8 text-center text-paper">
@@ -121,11 +145,21 @@ export function RotationExperiment() {
               )}
             </>
           )}
-          <p className="catalog pointer-events-none absolute bottom-2 left-3 bg-ink px-2 text-lime">
-            drag the ball to turn it · right-drag or two fingers: camera · scroll to zoom
+          <p className="catalog pointer-events-none absolute right-3 bottom-2 left-3 w-fit bg-ink px-2 text-lime">
+            {coarse
+              ? 'drag the ball to turn it · two fingers: camera and zoom'
+              : 'drag the ball to turn it · right-drag: camera · Ctrl + scroll: zoom'}
+          </p>
+          <p
+            aria-live="polite"
+            className={`poster pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-ink/90 px-4 py-2 text-xl whitespace-nowrap text-ivory transition-opacity ${wheelHint ? 'opacity-100' : 'opacity-0'}`}
+          >
+            {wheelHint ? 'Ctrl / ⌘ + scroll zooms' : ''}
           </p>
         </div>
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
+      </div>
+      <div className="max-xl:order-last xl:col-start-1 xl:row-start-2">
+        <div className="grid gap-8 md:grid-cols-2">
           <section>
             <h3 className="font-display text-2xl text-paper">Formulas</h3>
             <dl className="mt-3 space-y-2 font-mono text-sm text-paper/90">
@@ -155,8 +189,11 @@ export function RotationExperiment() {
         </div>
       </div>
 
-      <aside className="space-y-6 text-paper" aria-label="Experiment controls">
-        <div className="flex flex-wrap gap-2">
+      <aside
+        className="space-y-6 text-paper xl:col-start-2 xl:row-span-2 xl:row-start-1"
+        aria-label="Experiment controls"
+      >
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             className="btn btn-primary"

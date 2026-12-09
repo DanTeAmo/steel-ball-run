@@ -363,7 +363,10 @@ export default function CharacterPage() {
                   }
                 })}
               />
-              <Link to="/dossiers#network-title" className="link-archive mt-4 inline-block text-sm">
+              <Link
+                to="/dossiers#network-title"
+                className="link-archive mt-2 inline-block py-3 text-sm"
+              >
                 See the relationship network
               </Link>
             </section>

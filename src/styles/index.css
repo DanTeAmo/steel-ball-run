@@ -231,6 +231,13 @@
       box-shadow 0.15s var(--ease-snap);
     cursor: pointer;
   }
+  /* Touch screens: every button-like control is at least a 44 px target. */
+  @media (pointer: coarse) {
+    .btn,
+    .chip {
+      min-height: 2.75rem;
+    }
+  }
   .btn:hover {
     background: var(--color-ink);
     color: var(--color-ivory);

@@ -57,7 +57,7 @@ export function Slider({ label, value, min, max, step, onChange, format, disable
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-valuetext={shown}
-        className="mt-1 w-full"
+        className="mt-1 w-full pointer-coarse:h-11"
       />
     </div>
   )
@@ -73,7 +73,7 @@ export function Toggle({
   onChange: (v: boolean) => void
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[0.95rem]">
+    <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[0.95rem] pointer-coarse:min-h-11">
       <input
         type="checkbox"
         checked={checked}
@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
           <button
             key={o.value}
             type="button"
-            className="btn !min-h-9 !px-3 !py-1 !text-sm"
+            className="btn !min-h-9 !px-3 !py-1 !text-sm pointer-coarse:!min-h-11 pointer-coarse:min-w-11 justify-center"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
           >

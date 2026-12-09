@@ -43,13 +43,19 @@ export default function RelationshipGraph({
 
   useEffect(() => {
     if (!container.current) return
+    // Touch screens: the five names fit the frame, so the graph only takes taps and a swipe on it
+    // scrolls the page (no pan, zoom or dragging names to fight with).
+    const coarse =
+      typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
     const cy = cytoscape({
       container: container.current,
       minZoom: 0.4,
       maxZoom: 2.5,
       wheelSensitivity: 0.3,
       boxSelectionEnabled: false,
-      autoungrabify: false,
+      autoungrabify: coarse,
+      userPanningEnabled: !coarse,
+      userZoomingEnabled: !coarse,
       style: [
         {
           selector: 'node',
@@ -105,10 +111,12 @@ export default function RelationshipGraph({
       ],
       layout: { name: 'preset' },
     })
-    cy.on('tap', 'node', (e) => cb.current.onSelectNode(e.target.id()))
-    cy.on('tap', 'edge', (e) => cb.current.onSelectEdge(e.target.id()))
+    // A finger that scrolled the page past the graph is not a tap (see the touch listeners below).
+    let swiping = false
+    cy.on('tap', 'node', (e) => !swiping && cb.current.onSelectNode(e.target.id()))
+    cy.on('tap', 'edge', (e) => !swiping && cb.current.onSelectEdge(e.target.id()))
     cy.on('tap', (e) => {
-      if (e.target === cy) {
+      if (e.target === cy && !swiping) {
         cb.current.onSelectNode(null)
         cb.current.onSelectEdge(null)
       }
@@ -125,7 +133,35 @@ export default function RelationshipGraph({
       cy.fit(undefined, 48)
     })
     ro.observe(container.current)
+    // A plain mouse wheel scrolls the page past the graph; Ctrl/⌘ + wheel zooms it. Stopped in
+    // the capture phase, before Cytoscape's own listeners inside the container.
+    const host = container.current
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) e.stopPropagation()
+    }
+    host.addEventListener('wheel', onWheel, { capture: true })
+    // Touch: a one-finger swipe that starts on a name or line would be held by Cytoscape (it
+    // cancels the touch move). Once the finger travels, keep the moves from it so the page
+    // scrolls; the lift still reaches Cytoscape (ending its gesture) but is not taken as a tap.
+    let startY = 0
+    let startX = 0
+    const onStart = (e: TouchEvent) => {
+      swiping = false
+      startX = e.touches[0]?.clientX ?? 0
+      startY = e.touches[0]?.clientY ?? 0
+    }
+    const onMove = (e: TouchEvent) => {
+      if (!coarse || e.touches.length !== 1) return
+      const t = e.touches[0]!
+      if (!swiping && Math.hypot(t.clientX - startX, t.clientY - startY) > 10) swiping = true
+      if (swiping) e.stopPropagation()
+    }
+    host.addEventListener('touchstart', onStart, { capture: true, passive: true })
+    host.addEventListener('touchmove', onMove, { capture: true, passive: true })
     return () => {
+      host.removeEventListener('touchstart', onStart, { capture: true })
+      host.removeEventListener('touchmove', onMove, { capture: true })
+      host.removeEventListener('wheel', onWheel, { capture: true })
       ro.disconnect()
       cy.destroy()
       cyRef.current = null

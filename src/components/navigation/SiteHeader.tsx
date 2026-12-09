@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useSpoilers } from '../../features/spoilers/useSpoilers'
 import { TOTAL_CHAPTERS } from '../../features/spoilers/spoilerStore'
@@ -18,7 +18,7 @@ function ProgressButton() {
     <button
       type="button"
       onClick={() => setPanelOpen(true)}
-      className="flex items-center gap-2 border-2 border-lime px-3 py-1.5 text-lime transition-colors hover:bg-lime hover:text-ink"
+      className="flex min-h-11 items-center gap-2 border-2 border-lime px-3 py-1.5 text-lime transition-colors hover:bg-lime hover:text-ink"
       aria-label={`Reading progress: ${status}. Open spoiler settings.`}
     >
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -47,9 +47,17 @@ export function SiteHeader() {
       return (typeof v === 'function' ? v(was) : v) ? location.pathname : null
     })
 
+  const toggle = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null)
+    // Focus moves into the menu; Escape closes it and gives focus back to the menu button.
+    menu.current?.querySelector<HTMLElement>('a')?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpenOn(null)
+      toggle.current?.focus()
+    }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
@@ -63,7 +71,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-6 px-4 sm:px-8">
         <Link
           to="/"
-          className="group flex items-center gap-3"
+          className="group flex min-h-11 items-center gap-3"
           aria-label="Steel Ball Run archive, home"
         >
           <SpinMark
@@ -99,6 +107,7 @@ export function SiteHeader() {
             <ProgressButton />
           </div>
           <button
+            ref={toggle}
             type="button"
             className="flex size-11 items-center justify-center bg-lime text-ink lg:hidden"
             aria-expanded={open}
@@ -120,6 +129,7 @@ export function SiteHeader() {
       {open && (
         <div
           id="mobile-menu"
+          ref={menu}
           className="menu-enter on-coal fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-purple text-ivory lg:hidden"
         >
           <SpeedLines
@@ -133,6 +143,8 @@ export function SiteHeader() {
                 <li key={item.to} className="border-b-2 border-ink">
                   <NavLink
                     to={item.to}
+                    // The current section's own link also closes the menu.
+                    onClick={() => setOpenOn(null)}
                     className={({ isActive }) =>
                       `flex items-baseline gap-4 py-3 poster text-6xl ${isActive ? 'text-lime' : ''}`
                     }

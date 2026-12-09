@@ -9,6 +9,7 @@ import { pinchView, zoomAround, type Pinch, type View } from './mapView'
 import type { Moment } from './moments'
 import { MomentCard, SealedMomentCard } from './MomentCard'
 import { usePrefersReducedMotion } from '../../hooks/motion'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { usePersistedState } from '../../hooks/usePersistedState'
 import { SpinMark } from '../../components/graphics/Graphics'
 
@@ -29,11 +30,36 @@ interface Props {
   selectedStageId: string | null
   onSelectStage: (id: string) => void
   resetToken: number
+  /** Incremented to bring the camera back to the selected stage (e.g. "Map" in the record). */
+  recentreToken?: number
   /** Screen space covered by overlaid panels, so the camera frames the route beside them. */
   padding: { top: number; right: number; bottom: number; left: number }
+  /**
+   * The map sits inside a scrolling page (stacked layout): the mouse wheel scrolls the page and
+   * zooms the map only with Ctrl/⌘, so scrolling past the map never gets stuck in it.
+   */
+  wheelNeedsModifier?: boolean
+  /** Touch screens: the reader switched the map to "move" mode (one finger pans the map). */
+  unlocked?: boolean
 }
 
 type P = [number, number]
+
+/** What the camera keeps framed while the reader has not moved the map by hand. */
+type Follow = 'home' | 'stage' | 'free'
+
+/** Screen-px nudges tried, in order, to keep stage badges from covering one another. */
+const BADGE_NUDGES: P[] = [
+  [0, 0],
+  [40, -26],
+  [-40, -26],
+  [40, 26],
+  [-40, 26],
+  [0, -48],
+  [0, 48],
+  [80, 0],
+  [-80, 0],
+]
 
 /** Cubic Bézier point. */
 function bez(p0: P, c1: P, c2: P, p1: P, t: number): P {
@@ -105,7 +131,10 @@ export default function AntiqueMap({
   selectedStageId,
   onSelectStage,
   resetToken,
+  recentreToken = 0,
   padding,
+  wheelNeedsModifier = false,
+  unlocked = false,
 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -115,9 +144,40 @@ export default function AntiqueMap({
     false,
   )
   const [size, setSize] = useState({ w: 1000, h: 640, measured: false })
-  // Null until the reader moves the map; until then the view is derived from the box size.
+  // Null while the camera follows the overview or the selected stage, so it re-frames itself when
+  // the box or the panels change size (rotation, a panel opening). Set during flights and once the
+  // reader moves the map by hand.
   const [userView, setView] = useState<View | null>(null)
+  const [follow, setFollow] = useState<Follow>(selectedStageId ? 'stage' : 'home')
+  // Touch screens: one finger scrolls the page and two fingers move the map, unless the reader
+  // switches the map to "move" mode, where one finger pans it.
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const locked = coarse && !unlocked
+  const lockedRef = useRef(locked)
+  useEffect(() => {
+    lockedRef.current = locked
+  }, [locked])
+  const [hint, setHint] = useState<string | null>(null)
+  const hintTimer = useRef(0)
+  const flashHint = useCallback((text: string) => {
+    window.clearTimeout(hintTimer.current)
+    setHint(text)
+    hintTimer.current = window.setTimeout(() => setHint(null), 2400)
+  }, [])
+  useEffect(() => () => window.clearTimeout(hintTimer.current), [])
+  // A one-finger touch on the locked map, to explain why the map did not move.
+  const lockedTouch = useRef<{ id: number; x: number; y: number } | null>(null)
+  const [scanFailed, setScanFailed] = useState(false)
   const [hover, setHover] = useState<{ ids: string[]; pinned: boolean } | null>(null)
+  // Leaving a star closes its card after a short grace, so the pointer can cross the gap to the
+  // card (entering the card cancels the close and pins it).
+  const closeTimer = useRef(0)
+  const cancelClose = () => window.clearTimeout(closeTimer.current)
+  const closeSoon = () => {
+    cancelClose()
+    closeTimer.current = window.setTimeout(() => setHover((h) => (h?.pinned ? h : null)), 200)
+  }
+  useEffect(() => cancelClose, [])
   const anim = useRef(0)
   const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null)
   // Active touch/mouse pointers on the sheet (client px) and the pinch that two of them started.
@@ -179,24 +239,49 @@ export default function AntiqueMap({
     },
     [size, padding],
   )
+  // The overview frames the part of the route the reader may see (never more), beside the panels.
   const homeView = useCallback((): View => {
-    const b = config.homeBounds
-    // The whole route ignores side panels except the legend, so the sheet reads as a whole.
-    // A hidden or tiny box (under the 32 px margin) still gets a small positive scale.
-    const s = Math.max(
-      1e-3,
-      Math.min((size.w - 32) / (b[2]! - b[0]!), (size.h - 32) / (b[3]! - b[1]!)),
-    )
-    return {
-      s,
-      tx: size.w / 2 - ((b[0]! + b[2]!) / 2) * s,
-      ty: size.h / 2 - ((b[1]! + b[3]!) / 2) * s,
+    const pts: P[] = [...route.byStage.values()].flatMap((seg) => seg.samples)
+    for (const st of stages) {
+      const loc = getLocation(st.routeLocationIds[0]!)
+      if (loc) pts.push(px(loc.coordinates))
     }
-  }, [size.w, size.h])
+    if (pts.length < 2) {
+      const b = config.homeBounds
+      return fitTo(b[0]!, b[1]!, b[2]!, b[3]!, 8)
+    }
+    const xs = pts.map((p) => p[0])
+    const ys = pts.map((p) => p[1])
+    let [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+    // Never closer than a region-sized frame, so one short stage still reads in context.
+    const minW = 900
+    const minH = 620
+    if (x1 - x0 < minW) [x0, x1] = [(x0 + x1) / 2 - minW / 2, (x0 + x1) / 2 + minW / 2]
+    if (y1 - y0 < minH) [y0, y1] = [(y0 + y1) / 2 - minH / 2, (y0 + y1) / 2 + minH / 2]
+    // Room for the badges and stars drawn on top of the line (they keep their screen size).
+    return fitTo(x0 - 90, y0 - 130, x1 + 90, y1 + 90, 12)
+  }, [route, stages, fitTo])
 
-  const view: View = userView ?? homeView()
-  // Swap in the detailed scan once the reader zooms in (the browser keeps it cached).
-  const hi = view.s > 0.42
+  // The selected stage with a margin, beside the panels.
+  const stageView = useCallback(
+    (id: string): View | null => {
+      const pts = route.byStage.get(id)?.samples ?? []
+      if (pts.length === 0) {
+        const st = stages.find((s) => s.id === id)
+        const loc = st && getLocation(st.routeLocationIds[0]!)
+        if (!loc) return null
+        const [x, y] = px(loc.coordinates)
+        return fitTo(x - 420, y - 300, x + 420, y + 300, 16)
+      }
+      const xs = pts.map((p) => p[0])
+      const ys = pts.map((p) => p[1])
+      const b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+      const padX = Math.max(160, (b[2]! - b[0]!) * 0.25)
+      const padY = Math.max(160, (b[3]! - b[1]!) * 0.25)
+      return fitTo(b[0]! - padX, b[1]! - padY, b[2]! + padX, b[3]! + padY, 24)
+    },
+    [route, stages, fitTo],
+  )
 
   const minScale = Math.max(1e-3, Math.min(size.w / W, size.h / H) * 0.9)
   const clamp = useCallback(
@@ -213,30 +298,67 @@ export default function AntiqueMap({
     [minScale, size],
   )
 
+  const followed = (): View =>
+    (follow === 'stage' && selectedStageId ? stageView(selectedStageId) : null) ?? homeView()
+  const view: View = userView ?? clamp(followed())
+  // Swap in the detailed scan once the reader zooms in (the browser keeps it cached).
+  const hi = view.s > 0.42
+  // Keep the latest view for handlers that outlive a render (flights, wheel).
+  const viewRef = useRef(view)
+  useEffect(() => {
+    viewRef.current = view
+  })
+
+  /**
+   * Moves the camera to `target`. With `settle`, the camera goes back to following (the overview
+   * or the stage) when it lands, so later layout changes re-frame it. A new call, a drag or a
+   * pinch cancels the flight, so the last request always wins.
+   */
   const animateTo = useCallback(
-    (target: View) => {
+    (target: View, settle = false) => {
       cancelAnimationFrame(anim.current)
       const to = clamp(target)
       if (reduced) {
-        anim.current = requestAnimationFrame(() => setView(to))
+        // Reduced motion: no flight, the camera cuts to the new frame.
+        setView(settle ? null : to)
         return
       }
-      const from = view
+      const from = viewRef.current
       const t0 = performance.now()
-      const dur = 1100
+      // Short hops (neighbouring stages) take less time than crossing the continent.
+      const dist =
+        Math.hypot(to.tx - from.tx, to.ty - from.ty) + Math.abs(Math.log(to.s / from.s)) * 400
+      const dur = Math.min(1100, Math.max(450, dist * 0.9))
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / dur)
         const e = 1 - Math.pow(1 - k, 4)
         // Zoom out a little mid-flight for a camera-like move.
-        const dip = Math.sin(Math.PI * k) * 0.18
+        const dip = Math.sin(Math.PI * k) * Math.min(0.18, dist / 4000)
         const s = (from.s + (to.s - from.s) * e) * (1 - dip)
         setView({ s, tx: from.tx + (to.tx - from.tx) * e, ty: from.ty + (to.ty - from.ty) * e })
         if (k < 1) anim.current = requestAnimationFrame(step)
+        else if (settle) setView(null)
       }
       anim.current = requestAnimationFrame(step)
     },
-    [clamp, reduced, view],
+    [clamp, reduced],
   )
+  /** The reader moved the map by hand: stop re-framing it and stop any flight. */
+  const takeOver = () => {
+    cancelAnimationFrame(anim.current)
+    if (follow !== 'free') setFollow('free')
+  }
+  const showWhole = () => {
+    setFollow('home')
+    animateTo(homeView(), true)
+  }
+  const showStage = () => {
+    if (!selectedStageId) return
+    const t = stageView(selectedStageId)
+    if (!t) return
+    setFollow('stage')
+    animateTo(t, true)
+  }
 
   useLayoutEffect(() => {
     const el = box.current
@@ -250,58 +372,90 @@ export default function AntiqueMap({
     return () => ro.disconnect()
   }, [])
 
-  // Fly to the selected stage.
+  // A new selection (map, list, timeline, link, history) flies to it; clearing it flies back to
+  // the overview. The first measured frame (a direct link, a reload) cuts straight there.
+  const lastSel = useRef<string | null | undefined>(undefined)
   useEffect(() => {
-    if (!selectedStageId || !size.measured) return
-    const seg = route.byStage.get(selectedStageId)
-    const pts = seg?.samples ?? []
-    if (pts.length === 0) {
-      const st = stages.find((s) => s.id === selectedStageId)
-      const loc = st && getLocation(st.routeLocationIds[0]!)
-      if (loc) {
-        const [x, y] = px(loc.coordinates)
-        animateTo({ s: 0.6, tx: size.w / 2 - x * 0.6, ty: size.h / 2 - y * 0.6 })
+    if (!size.measured) return
+    const prev = lastSel.current
+    lastSel.current = selectedStageId
+    // The first frame already follows the selection (initial state); later changes fly. Camera
+    // moves start on the next frame, and a newer selection cancels a pending one.
+    if (prev === selectedStageId || prev === undefined) return
+    const id = requestAnimationFrame(() => {
+      if (selectedStageId) {
+        const t = stageView(selectedStageId)
+        setFollow(t ? 'stage' : 'home')
+        animateTo(t ?? homeView(), true)
+      } else {
+        setFollow('home')
+        animateTo(homeView(), true)
       }
-      return
-    }
-    const xs = pts.map((p) => p[0])
-    const ys = pts.map((p) => p[1])
-    const b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-    const padX = Math.max(160, (b[2]! - b[0]!) * 0.25)
-    const padY = Math.max(160, (b[3]! - b[1]!) * 0.25)
-    animateTo(fitTo(b[0]! - padX, b[1]! - padY, b[2]! + padX, b[3]! + padY, 40))
+    })
+    return () => cancelAnimationFrame(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStageId, size.measured])
 
   useEffect(() => {
-    if (resetToken) animateTo(homeView())
+    if (!resetToken) return
+    const id = requestAnimationFrame(showWhole)
+    return () => cancelAnimationFrame(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetToken])
+  useEffect(() => {
+    if (!recentreToken) return
+    const id = requestAnimationFrame(showStage)
+    return () => cancelAnimationFrame(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recentreToken])
 
-  // Wheel zoom around the pointer (non-passive so the page doesn't scroll).
+  // Wheel zoom around the pointer (non-passive so the page doesn't scroll). In the stacked layout
+  // a plain wheel scrolls the page; Ctrl/⌘ + wheel (and trackpad pinch) zooms the map.
+  const wheelRef = useRef({ wheelNeedsModifier, minScale, clamp, takeOver, flashHint, unlocked })
+  useEffect(() => {
+    wheelRef.current = { wheelNeedsModifier, minScale, clamp, takeOver, flashHint, unlocked }
+  })
   useEffect(() => {
     const el = box.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
+      const c = wheelRef.current
+      if (c.wheelNeedsModifier && !c.unlocked && !e.ctrlKey && !e.metaKey) {
+        c.flashHint('Ctrl / ⌘ + scroll zooms the map')
+        return
+      }
       e.preventDefault()
+      c.takeOver()
       const r = el.getBoundingClientRect()
       const mx = e.clientX - r.left
       const my = e.clientY - r.top
       setView((cur) => {
-        const v = cur ?? view
-        const s = Math.min(1.6, Math.max(minScale, v.s * Math.exp(-e.deltaY * 0.0015)))
-        return clamp(zoomAround(v, mx, my, s))
+        const v = cur ?? viewRef.current
+        const s = Math.min(1.6, Math.max(c.minScale, v.s * Math.exp(-e.deltaY * 0.0015)))
+        return c.clamp(zoomAround(v, mx, my, s))
       })
     }
+    // Two fingers on a locked map move the map, not the page (and never zoom the page).
+    const onTouchMove = (e: TouchEvent) => {
+      if (lockedRef.current && e.touches.length >= 2 && e.cancelable) e.preventDefault()
+    }
     el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [clamp, minScale, view])
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchmove', onTouchMove)
+    }
+  }, [])
 
   const zoomBy = (f: number) => {
-    if (!view) return
+    takeOver()
     const mx = size.w / 2
     const my = size.h / 2
     animateTo(zoomAround(view, mx, my, view.s * f))
+  }
+  const panBy = (dx: number, dy: number) => {
+    takeOver()
+    setView(clamp({ ...view, tx: view.tx + dx, ty: view.ty + dy }))
   }
 
   // Midpoint (relative to the box) and distance of the first two pointers.
@@ -319,9 +473,16 @@ export default function AntiqueMap({
   // After a pinch ends with one finger still down, continue as a drag from where it is now.
   const restartDrag = (v: View) => {
     const rest = [...pointers.current.values()][0]
-    drag.current = rest ? { x: rest.x, y: rest.y, tx: v.tx, ty: v.ty, moved: true } : null
+    // On a locked touch map one finger never pans, even after a pinch.
+    drag.current =
+      rest && !lockedRef.current ? { x: rest.x, y: rest.y, tx: v.tx, ty: v.ty, moved: true } : null
   }
-  const releasePointer = (id: number) => {
+  const releasePointer = (id: number, cancelled = false) => {
+    // The browser took a one-finger swipe on the locked map to scroll the page: say how to move it.
+    if (lockedTouch.current?.id === id) {
+      if (cancelled && !pinch.current) flashHint('Use two fingers to move the map')
+      lockedTouch.current = null
+    }
     if (!pointers.current.delete(id)) return
     if (pinch.current && pointers.current.size < 2) {
       pinch.current = null
@@ -349,6 +510,33 @@ export default function AntiqueMap({
     }
     return out
   }, [placed, view])
+
+  // Badges keep their screen size, so at overview scale neighbours (stages 8 and 9 end a few
+  // miles apart) would cover one another: nudge each one to the first free spot near its line.
+  // Stars count as obstacles too, so a badge never half-covers a star's hit area (WCAG 2.5.8).
+  const badgeNudges = useMemo(() => {
+    const taken: P[] = []
+    const stars = groups.map((g): P => [g.p[0] * view.s, g.p[1] * view.s])
+    return badges.map(({ p, offLine }) => {
+      const x = p[0] * view.s
+      const y = p[1] * view.s + (offLine ? -32 : 0)
+      // A nudge never pushes a badge out of the map box (it stays tappable at the edges).
+      const inside = (n: P) => {
+        const sx = x + n[0] + view.tx
+        const sy = y + n[1] + view.ty
+        return sx >= 24 && sx <= size.w - 24 && sy >= 24 && sy <= size.h - 24
+      }
+      const free = (n: P) =>
+        taken.every((q) => Math.hypot(q[0] - (x + n[0]), q[1] - (y + n[1])) >= 42) &&
+        stars.every((q) => Math.hypot(q[0] - (x + n[0]), q[1] - (y + n[1])) >= 36)
+      const n =
+        BADGE_NUDGES.find((c) => inside(c) && free(c)) ??
+        BADGE_NUDGES.find(inside) ??
+        BADGE_NUDGES[0]!
+      taken.push([x + n[0], y + n[1]])
+      return [n[0], n[1] + (offLine ? -32 : 0)] as P
+    })
+  }, [badges, groups, view.s, view.tx, view.ty, size.w, size.h])
 
   const start = getLocation('san-diego')!.coordinates
   const finish = getLocation('trinity-church')!.coordinates
@@ -380,25 +568,29 @@ export default function AntiqueMap({
   return (
     <div
       ref={box}
-      className="relative h-full w-full touch-none overflow-hidden bg-[#cdbb94] select-none"
+      className="relative h-full w-full overflow-hidden bg-[#cdbb94] select-none"
+      // Locked (touch, default): the browser scrolls the page with one finger; two-finger moves are
+      // claimed in the touchmove listener. Unlocked: every gesture belongs to the map.
+      style={{ touchAction: locked ? 'pan-x pan-y' : 'none' }}
+      data-gestures={locked ? 'two-finger' : 'map'}
       tabIndex={0}
       role="region"
-      aria-label="1890 map of the race route. Use the plus and minus keys to zoom and arrow keys to pan; the stars are buttons."
+      aria-label="1890 map of the race route. Plus and minus keys zoom, arrow keys pan, 0 shows the whole route; the stage numbers and stars are buttons."
       onKeyDown={(e) => {
-        if (!view) return
+        if (e.target !== e.currentTarget && e.key !== 'Escape') return
         const step = 80
         if (e.key === '+' || e.key === '=') zoomBy(1.4)
         else if (e.key === '-') zoomBy(1 / 1.4)
-        else if (e.key === 'ArrowLeft') setView(clamp({ ...view, tx: view.tx + step }))
-        else if (e.key === 'ArrowRight') setView(clamp({ ...view, tx: view.tx - step }))
-        else if (e.key === 'ArrowUp') setView(clamp({ ...view, ty: view.ty + step }))
-        else if (e.key === 'ArrowDown') setView(clamp({ ...view, ty: view.ty - step }))
+        else if (e.key === 'ArrowLeft') panBy(step, 0)
+        else if (e.key === 'ArrowRight') panBy(-step, 0)
+        else if (e.key === 'ArrowUp') panBy(0, step)
+        else if (e.key === 'ArrowDown') panBy(0, -step)
+        else if (e.key === '0' || e.key === 'Home') showWhole()
         else if (e.key === 'Escape') setHover(null)
         else return
         e.preventDefault()
       }}
       onPointerDown={(e) => {
-        if (!view) return
         const el = e.currentTarget as HTMLElement
         // A press on a star, card or control stays a tap, but it can still be the first finger
         // of a pinch, so every pointer is tracked; only the sheet itself starts a pan.
@@ -406,10 +598,16 @@ export default function AntiqueMap({
           '[data-star],[data-stage],[data-card],[data-ctrl]',
         )
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        if (pointers.current.size === 1 && e.pointerType === 'touch' && lockedRef.current) {
+          // One finger on the locked map: leave it to the page (taps still reach the buttons).
+          lockedTouch.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+          return
+        }
         if (pointers.current.size === 2) {
           const start = pinchState()
           if (start) {
-            cancelAnimationFrame(anim.current)
+            takeOver()
+            lockedTouch.current = null
             pinch.current = { start, v0: view }
             drag.current = null
             setHover(null)
@@ -434,8 +632,18 @@ export default function AntiqueMap({
         }
       }}
       onPointerMove={(e) => {
-        if (!view || !pointers.current.has(e.pointerId)) return
+        if (!pointers.current.has(e.pointerId)) return
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        const lt = lockedTouch.current
+        if (lt?.id === e.pointerId && !pinch.current) {
+          // Sideways swipes do not scroll the page either, so explain them too.
+          if (
+            Math.abs(e.clientX - lt.x) > 24 &&
+            Math.abs(e.clientX - lt.x) > Math.abs(e.clientY - lt.y)
+          )
+            flashHint('Use two fingers to move the map')
+          return
+        }
         const p = pinch.current
         if (p) {
           const now = pinchState()
@@ -449,21 +657,19 @@ export default function AntiqueMap({
         if (!d) return
         const dx = e.clientX - d.x
         const dy = e.clientY - d.y
-        if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true
+        if (!d.moved && Math.abs(dx) + Math.abs(dy) <= 3) return
+        if (!d.moved) takeOver()
+        d.moved = true
         setView(clamp({ ...view, tx: d.tx + dx, ty: d.ty + dy }))
       }}
       onPointerUp={(e) => releasePointer(e.pointerId)}
-      onPointerCancel={(e) => releasePointer(e.pointerId)}
+      onPointerCancel={(e) => releasePointer(e.pointerId, true)}
       onDoubleClick={(e) => {
-        if (
-          !view ||
-          (e.target as HTMLElement).closest('[data-star],[data-stage],[data-card],[data-ctrl]')
-        )
+        if ((e.target as HTMLElement).closest('[data-star],[data-stage],[data-card],[data-ctrl]'))
           return
         const r = box.current!.getBoundingClientRect()
-        const mx = e.clientX - r.left
-        const my = e.clientY - r.top
-        animateTo(zoomAround(view, mx, my, view.s * 1.8))
+        takeOver()
+        animateTo(zoomAround(view, e.clientX - r.left, e.clientY - r.top, view.s * 1.8))
       }}
     >
       {view && (
@@ -482,6 +688,7 @@ export default function AntiqueMap({
             draggable={false}
             className="absolute inset-0 h-full w-full"
             style={{ imageRendering: 'auto' }}
+            onError={() => setScanFailed(true)}
           />
           {hi && (
             <img
@@ -497,31 +704,44 @@ export default function AntiqueMap({
             className="absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            {[...route.byStage].map(([sid, seg]) => {
-              const sel = sid === selectedStageId
-              return (
-                <g key={sid}>
-                  <path
-                    d={seg.d}
-                    fill="none"
-                    stroke="#f2ece0"
-                    strokeOpacity={sel ? 0.95 : 0.55}
-                    strokeWidth={(sel ? 14 : 9) / view.s}
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d={seg.d}
-                    fill="none"
-                    stroke={sel ? '#c92c48' : '#a51d1d'}
-                    strokeWidth={(sel ? 8 : 5) / view.s}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => onSelectStage(sid)}
-                  />
-                </g>
-              )
-            })}
+            {/* The selected stretch is drawn last, so it sits on top of its neighbours. */}
+            {[...route.byStage]
+              .sort(([a], [b]) => Number(a === selectedStageId) - Number(b === selectedStageId))
+              .map(([sid, seg]) => {
+                const sel = sid === selectedStageId
+                const dim = !!selectedStageId && !sel
+                return (
+                  <g key={sid} data-route={sid} data-selected={sel || undefined}>
+                    <path
+                      d={seg.d}
+                      fill="none"
+                      stroke={sel ? '#d5f542' : '#f2ece0'}
+                      strokeOpacity={sel ? 1 : dim ? 0.4 : 0.55}
+                      strokeWidth={(sel ? 16 : 9) / view.s}
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={seg.d}
+                      fill="none"
+                      stroke={sel ? '#c92c48' : '#a51d1d'}
+                      strokeOpacity={dim ? 0.7 : 1}
+                      strokeWidth={(sel ? 8 : 5) / view.s}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Wide invisible stroke: the line itself is an easy target. */}
+                    <path
+                      d={seg.d}
+                      fill="none"
+                      stroke="transparent"
+                      strokeWidth={22 / view.s}
+                      strokeLinecap="round"
+                      style={{ cursor: 'pointer', pointerEvents: 'stroke' }}
+                      onClick={() => onSelectStage(sid)}
+                    />
+                  </g>
+                )
+              })}
           </svg>
           {/* Start ring at San Diego and the finish star at Trinity Church, as on period route maps. */}
           <span
@@ -542,8 +762,9 @@ export default function AntiqueMap({
               />
             </svg>
           )}
-          {badges.map(({ stage: st, p, offLine }) => {
+          {badges.map(({ stage: st, p }, i) => {
             const sel = st.id === selectedStageId
+            const [nx, ny] = badgeNudges[i] ?? [0, 0]
             return (
               <button
                 key={st.id}
@@ -551,18 +772,23 @@ export default function AntiqueMap({
                 data-stage
                 aria-label={`Stage ${st.number}: ${st.from} to ${st.to}`}
                 aria-pressed={sel}
-                onClick={() => onSelectStage(st.id)}
-                className={`poster absolute grid h-7 min-w-7 place-items-center border-[3px] px-1 text-lg leading-none shadow-[3px_3px_0_#121116] transition-colors ${
+                onClick={() => {
+                  // Picking the stage that is already open brings the camera back to it.
+                  if (sel) showStage()
+                  else onSelectStage(st.id)
+                }}
+                // The ::before ring widens the touch target to 44 px without a bigger badge.
+                className={`poster absolute grid cursor-pointer place-items-center border-[3px] px-1 leading-none transition-colors before:absolute before:-inset-[7px] before:content-[''] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lime ${
                   sel
-                    ? 'border-ink bg-lime text-ink'
-                    : 'border-ivory bg-ink text-ivory hover:bg-crimson'
+                    ? 'h-11 min-w-11 border-ink bg-lime text-3xl text-ink shadow-[4px_4px_0_#c92c48] outline-[3px] outline-ink'
+                    : 'h-[30px] min-w-[30px] border-ivory bg-ink text-xl text-ivory shadow-[3px_3px_0_#121116] hover:bg-crimson'
                 }`}
                 style={{
                   left: p[0],
                   top: p[1],
-                  // Off-line badges sit just above the start ring, in screen pixels.
-                  transform: `translate(-50%,-50%) scale(${1 / view.s})${offLine ? ' translate(0, -30px)' : ''}`,
-                  zIndex: sel ? 4 : 1,
+                  // Nudges (and the lift of off-line badges above the start ring) are screen px.
+                  transform: `translate(-50%,-50%) scale(${1 / view.s}) translate(${nx}px, ${ny}px)`,
+                  zIndex: sel ? 6 : 3,
                 }}
               >
                 {st.number}
@@ -599,19 +825,19 @@ export default function AntiqueMap({
                 type="button"
                 data-star
                 aria-label={label}
-                className="absolute"
+                className="absolute before:absolute before:-inset-1.5 before:content-['']"
                 style={{
                   left: g.p[0],
                   top: g.p[1],
                   transform: `translate(-50%,-50%) scale(${1 / view.s})`,
                   zIndex: active ? 5 : 2,
                 }}
-                onPointerEnter={(e) =>
-                  e.pointerType === 'mouse' && setHover({ ids, pinned: false })
-                }
-                onPointerLeave={(e) =>
-                  e.pointerType === 'mouse' && !hover?.pinned && setHover(null)
-                }
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse') return
+                  cancelClose()
+                  setHover({ ids, pinned: false })
+                }}
+                onPointerLeave={(e) => e.pointerType === 'mouse' && !hover?.pinned && closeSoon()}
                 onFocus={() => setHover({ ids, pinned: false })}
                 onClick={() => {
                   if (g.items.length === 1 && !allSealed && hover?.ids.join() === ids.join()) {
@@ -667,7 +893,10 @@ export default function AntiqueMap({
           data-card
           className="panel-in absolute z-20 space-y-2"
           style={{ left: card.left, top: card.top, bottom: card.bottom, width: card.w }}
-          onPointerEnter={() => setHover((h) => (h ? { ...h, pinned: true } : h))}
+          onPointerEnter={() => {
+            cancelClose()
+            setHover((h) => (h ? { ...h, pinned: true } : h))
+          }}
           onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
         >
           {hovered.length === 1 ? (
@@ -702,14 +931,32 @@ export default function AntiqueMap({
         </div>
       )}
 
-      {/* Controls */}
+      {scanFailed && (
+        <p
+          role="status"
+          className="absolute inset-x-3 top-1/2 z-20 -translate-y-1/2 border-[3px] border-ink bg-ivory p-4 text-sm shadow-[6px_6px_0_#121116]"
+        >
+          The 1890 map scan could not be loaded. The stage list and every stage record still work;
+          try the modern map or reload the page.
+        </p>
+      )}
+
+      {/* Short explanations (gesture mode, wheel) — announced politely, never in the way. */}
+      <p
+        aria-live="polite"
+        className={`pointer-events-none absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 bg-ink/90 px-4 py-2 text-center text-ivory transition-opacity duration-200 ${hint ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <span className="poster text-xl whitespace-nowrap">{hint}</span>
+      </p>
+
+      {/* Zoom */}
       <div
         data-ctrl
         className="absolute top-3 right-3 z-10 flex flex-col border-[3px] border-ink bg-ivory shadow-[4px_4px_0_#121116]"
       >
         <button
           type="button"
-          className="poster size-10 text-2xl hover:bg-lime"
+          className="poster size-11 text-2xl hover:bg-lime"
           onClick={() => zoomBy(1.5)}
           aria-label="Zoom in"
         >
@@ -717,19 +964,42 @@ export default function AntiqueMap({
         </button>
         <button
           type="button"
-          className="poster size-10 border-t-[3px] border-ink text-2xl hover:bg-lime"
+          className="poster size-11 border-t-[3px] border-ink text-2xl hover:bg-lime"
           onClick={() => zoomBy(1 / 1.5)}
           aria-label="Zoom out"
         >
           −
         </button>
+      </div>
+
+      {/* Camera: back to the open stage (after moving away from it) and the whole route. Kept
+          left of the open record so it is never hidden under it. */}
+      <div
+        data-ctrl
+        className="absolute bottom-3 z-10 flex flex-col items-end gap-2"
+        style={{ right: (padding.right > 40 ? padding.right : 0) + 12 }}
+      >
+        {selectedStageId && follow === 'free' && (
+          <button
+            type="button"
+            onClick={showStage}
+            className="poster flex min-h-11 items-center gap-2 border-[3px] border-ink bg-lime px-3 text-lg leading-none shadow-[4px_4px_0_#121116] hover:bg-ivory"
+          >
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="2.5" />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+              <path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" strokeWidth="2.5" />
+            </svg>
+            Back to stage {stages.find((s) => s.id === selectedStageId)?.number}
+          </button>
+        )}
         <button
           type="button"
-          className="size-10 border-t-[3px] border-ink hover:bg-lime"
-          onClick={() => animateTo(homeView())}
-          aria-label="Show the whole route"
+          onClick={showWhole}
+          aria-pressed={follow === 'home'}
+          className={`poster flex min-h-11 items-center gap-2 border-[3px] border-ink px-3 text-lg leading-none shadow-[4px_4px_0_#121116] ${follow === 'home' ? 'bg-ink text-lime' : 'bg-ivory hover:bg-lime'}`}
         >
-          <svg viewBox="0 0 24 24" className="mx-auto size-5" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
             <path
               d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
               fill="none"
@@ -737,14 +1007,16 @@ export default function AntiqueMap({
               strokeWidth="2.5"
             />
           </svg>
+          Whole route
         </button>
       </div>
 
-      {/* Original cartouche (the archive's own mark, not the series logo). */}
-      {!cartoucheHidden && (
+      {/* Original cartouche (the archive's own mark, not the series logo). Hidden while a record
+          is open beside the map. */}
+      {!cartoucheHidden && padding.right <= 40 && (
         <div
           data-ctrl
-          className="pointer-events-none absolute right-3 bottom-3 z-10 hidden w-56 -rotate-2 border-[3px] border-ink bg-ivory/95 p-3 text-center shadow-[6px_6px_0_#121116] md:block"
+          className="pointer-events-none absolute right-3 bottom-[4.75rem] z-10 hidden w-56 -rotate-2 border-[3px] border-ink bg-ivory/95 p-3 text-center shadow-[6px_6px_0_#121116] lg:block"
         >
           <button
             type="button"

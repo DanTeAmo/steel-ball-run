@@ -38,7 +38,7 @@ export default function ExperimentPage() {
         <MoireRings className="absolute top-1/2 right-[-20%] -z-10 aspect-square w-[70vw] -translate-y-1/2 opacity-50" />
         <div className="mx-auto max-w-[1800px] px-4 pt-8 pb-12 sm:px-8">
           <nav aria-label="Breadcrumb" className="catalog text-ivory">
-            <Link to="/spin" className="link-archive">
+            <Link to="/spin" className="link-archive inline-block py-3">
               The Spin
             </Link>{' '}
             / Experiment {x.number}
@@ -107,14 +107,14 @@ export default function ExperimentPage() {
           aria-label="Experiments"
         >
           {prev ? (
-            <Link to={`/spin/${prev.slug}`} className="link-archive">
+            <Link to={`/spin/${prev.slug}`} className="link-archive inline-block py-3">
               Previous: {prev.number} {prev.title}
             </Link>
           ) : (
             <span />
           )}
           {next && (
-            <Link to={`/spin/${next.slug}`} className="link-archive">
+            <Link to={`/spin/${next.slug}`} className="link-archive inline-block py-3">
               Next: {next.number} {next.title}
             </Link>
           )}

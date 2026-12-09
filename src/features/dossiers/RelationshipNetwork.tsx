@@ -59,7 +59,8 @@ export function RelationshipNetwork() {
 
   return (
     <section aria-labelledby="network-title" className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-      <div>
+      {/* min-w-0: the graph's canvas must not widen the grid column past the screen. */}
+      <div className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="network-title" className="poster text-[clamp(3.5rem,8vw,8rem)] text-lime">
@@ -73,7 +74,7 @@ export function RelationshipNetwork() {
           </div>
           <button
             type="button"
-            className="btn !min-h-9 !py-1 !text-sm"
+            className="btn !min-h-9 !py-1 !text-sm pointer-coarse:!min-h-11"
             onClick={() => {
               setNodeId(null)
               setEdgeId(null)
@@ -118,7 +119,7 @@ export function RelationshipNetwork() {
           </div>
         </fieldset>
 
-        <div className="relative mt-5 h-[460px] border-[3px] border-ivory bg-[#1c1a22] shadow-[10px_10px_0_#7829e8] sm:h-[560px]">
+        <div className="relative mt-5 h-[360px] border-[3px] border-ivory bg-[#1c1a22] shadow-[10px_10px_0_#7829e8] sm:h-[560px]">
           {nodes.length === 0 ? (
             <p className="absolute inset-0 grid place-items-center px-6 text-center text-dust">
               {settings.enabled
@@ -154,7 +155,10 @@ export function RelationshipNetwork() {
             </ErrorBoundary>
           )}
           <p className="catalog pointer-events-none absolute bottom-2 left-3 text-dust">
-            drag to pan, scroll to zoom, select a name or line
+            <span className="pointer-coarse:hidden">
+              drag to pan, Ctrl + scroll to zoom, select a name or line
+            </span>
+            <span className="hidden pointer-coarse:inline">tap a name or a line</span>
           </p>
         </div>
       </div>
@@ -186,6 +190,25 @@ export function RelationshipNetwork() {
           </p>
         )}
 
+        {/* The same people without the drawing: plain links, easy to reach on any screen. */}
+        {nodes.length > 0 && (
+          <>
+            <h3 className="label mt-8">Dossiers in the network</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {nodes.map((n) => (
+                <li key={n.id}>
+                  <Link
+                    to={`/dossiers/${n.slug}`}
+                    className="chip min-h-11 hover:border-lime hover:text-lime"
+                  >
+                    <span className="catalog">{n.archiveNo}</span> {n.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
         <h3 className="label mt-8">
           {selectedNode ? `Connections of ${selectedNode.name}` : 'All shown connections'}
         </h3>
@@ -194,7 +217,7 @@ export function RelationshipNetwork() {
             <li key={r.id}>
               <button
                 type="button"
-                className={`w-full py-2 text-left hover:text-blood ${edgeId === r.id ? 'text-blood' : ''}`}
+                className={`min-h-11 w-full py-2 text-left hover:text-blood ${edgeId === r.id ? 'text-blood' : ''}`}
                 onClick={() => {
                   setEdgeId(r.id)
                   setNodeId(null)
