@@ -17,7 +17,7 @@
     "id": "ev-nails", "slug": "tusk-first-shown", "title": "Johnny's nails begin to spin",
     "chapter": 19, "stageId": "stage-2", "locationId": null, "routePlacement": 0.42,
     "characterIds": ["johnny-joestar", "gyro-zeppeli"],
-    "summary": "In the Arizona desert, Johnny's fingernails first fire as spinning projectiles — the ability later named Tusk.",
+    "summary": "In the Arizona desert, Johnny's fingernails first fire as spinning projectiles.",
     "sourceIds": ["jw-tusk"]
   },
   {
@@ -38,7 +38,7 @@
     "id": "ev-dinosaurs", "slug": "scary-monsters", "title": "Dinosaurs in the Rockies",
     "chapter": 28, "endChapter": 31, "stageId": "stage-3", "locationId": null, "routePlacement": 0.5,
     "characterIds": ["diego-brando", "gyro-zeppeli", "johnny-joestar"],
-    "summary": "In the Rocky Mountains, Dr. Ferdinand's Stand, Scary Monsters, turns living things into dinosaurs — Diego among them. Diego comes away with the ability as his own.",
+    "summary": "In the Rocky Mountains, Dr. Ferdinand's Stand turns living things into dinosaurs — Diego among them.",
     "sourceIds": ["jw-scary-monsters", "jw-diego"]
   },
   {
@@ -87,21 +87,21 @@
     "id": "ev-gettysburg", "slug": "gettysburg-junkyard", "title": "The Gettysburg junkyard",
     "chapter": 56, "endChapter": 59, "stageId": "stage-7", "locationId": "gettysburg",
     "characterIds": ["johnny-joestar", "gyro-zeppeli"],
-    "summary": "A junkyard near Gettysburg holds the torso of the Corpse. Tusk ACT3 first appears here, in chapter 59.",
+    "summary": "A junkyard near Gettysburg holds the torso of the Corpse.",
     "sourceIds": ["jw-corpse", "jw-tusk"]
   },
   {
-    "id": "ev-d4c", "slug": "d4c", "title": "Dirty Deeds Done Dirt Cheap",
+    "id": "ev-d4c", "slug": "d4c", "title": "Valentine's Stand",
     "chapter": 61, "stageId": "stage-8", "locationId": null,
     "characterIds": ["funny-valentine"],
-    "summary": "Valentine's Stand is first shown: it carries him between parallel worlds. Its full name follows in chapter 62.",
+    "summary": "Valentine's Stand is first shown: it carries him between parallel worlds.",
     "sourceIds": ["jw-d4c", "jw-valentine"]
   },
   {
     "id": "ev-independence-hall", "slug": "independence-hall", "title": "Independence Hall",
     "chapter": 62, "endChapter": 64, "stageId": "stage-8", "locationId": "independence-hall",
     "characterIds": ["lucy-steel", "diego-brando", "funny-valentine"],
-    "summary": "In Philadelphia the head of the Corpse comes to Lucy. In chapter 64 Diego infiltrates Independence Hall to kill the President.",
+    "summary": "In Philadelphia the head of the Corpse comes to Lucy.",
     "sourceIds": ["jw-corpse", "jw-lucy", "jw-diego"]
   },
   {
@@ -129,21 +129,21 @@
     "id": "ev-love-train", "slug": "love-train", "title": "Love Train",
     "chapter": 77, "endChapter": 78, "stageId": "stage-8", "locationId": null,
     "characterIds": ["funny-valentine", "lucy-steel"],
-    "summary": "Drawing on the completed Corpse, Valentine's Stand gains a wall of light that sends any misfortune aimed at him elsewhere in the world. It is named in chapter 78.",
+    "summary": "Drawing on the completed Corpse, Valentine's Stand gains a wall of light that sends any misfortune aimed at him elsewhere in the world.",
     "sourceIds": ["jw-d4c", "jw-corpse"]
   },
   {
     "id": "ev-ball-breaker", "slug": "ball-breaker", "title": "Ball Breaker",
     "chapter": 83, "endChapter": 84, "stageId": "stage-8", "locationId": null,
     "characterIds": ["gyro-zeppeli", "funny-valentine"],
-    "summary": "Gyro's Golden Spin, thrown with the power of his horse, takes the form of Ball Breaker and breaks through Love Train. In chapter 84 Gyro is killed by Valentine.",
+    "summary": "Gyro's Golden Spin, thrown with the power of his horse, takes the form of Ball Breaker and breaks through Love Train.",
     "sourceIds": ["jw-ball-breaker", "jw-gyro", "en-wiki-sbr"]
   },
   {
     "id": "ev-act4", "slug": "tusk-act4", "title": "ACT4",
     "chapter": 85, "endChapter": 89, "stageId": "stage-8", "locationId": null,
     "characterIds": ["johnny-joestar", "funny-valentine", "lucy-steel"],
-    "summary": "Johnny reaches the infinite rotation through Slow Dancer, awakening Tusk ACT4. In chapter 89 he kills Valentine, and the Corpse separates from Lucy.",
+    "summary": "Johnny reaches the infinite rotation through Slow Dancer, awakening Tusk ACT4.",
     "sourceIds": ["jw-tusk", "jw-johnny", "jw-valentine", "jw-corpse"]
   },
   {

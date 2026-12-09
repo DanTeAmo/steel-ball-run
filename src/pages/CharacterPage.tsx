@@ -62,7 +62,18 @@ export default function CharacterPage() {
   const places = locationsForCharacter(c.id)
   const rels = relationshipsFor(c.id)
   const evs = eventsForCharacter(c.id)
-  const allSources = [...c.sourceIds, ...abilities.flatMap((a) => a.sourceIds)]
+  // Cite only abilities the reader can see: a sealed ability's article title is its name.
+  // An ability shown under a sealed name (namedChapter) is still unnamed, so it is not cited either.
+  const allSources = [
+    ...c.sourceIds,
+    ...abilities
+      .filter(
+        (a) =>
+          canSee(a.chapter, `ability:${a.id}`) &&
+          (!a.namedChapter || canSee(a.namedChapter, `ability-name:${a.id}`)),
+      )
+      .flatMap((a) => a.sourceIds),
+  ]
 
   const t = themeFor(c.id)
   // Lime reads poorly as text on ivory; characters with a lime accent use their ground colour.

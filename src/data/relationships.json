@@ -26,7 +26,7 @@
   {
     "id": "rel-diego-valentine-conflict", "source": "diego-brando", "target": "funny-valentine", "type": "conflict",
     "label": "Assassination attempt",
-    "description": "Diego infiltrates Independence Hall to kill the President; their struggle ends with Diego's death in chapter 76.",
+    "description": "Diego infiltrates Independence Hall to kill the President.",
     "chapter": 64, "sourceIds": ["jw-diego"]
   },
   {
@@ -44,7 +44,7 @@
   {
     "id": "rel-lucy-valentine", "source": "lucy-steel", "target": "funny-valentine", "type": "conflict",
     "label": "Infiltration",
-    "description": "Lucy infiltrates the President's compound and escapes with Corpse parts. Later he uses her, as the Corpse's host, to power Love Train.",
+    "description": "Lucy infiltrates the President's compound and escapes with Corpse parts.",
     "chapter": 50, "sourceIds": ["jw-lucy", "jw-valentine"]
   },
   {

@@ -212,5 +212,56 @@ export function validateArchive(d: ArchiveData): string[] {
     cites(w, p.sourceIds)
   }
 
+  for (const m of textsOutrunningGates(d)) err(m)
+
   return errors
+}
+
+/**
+ * A text shown from chapter N must not tell the reader about anything after N: no chapter
+ * citations past N, and no ability, ability stage or character name before that name appears.
+ * Only names recorded in the data are checked, so the rule has no hand-kept word list.
+ */
+export function textsOutrunningGates(d: ArchiveData): string[] {
+  const out: string[] = []
+  const texts: { where: string; gate: number; text: string }[] = []
+  const add = (where: string, gate: number, text: string | undefined) => {
+    if (text) texts.push({ where, gate, text })
+  }
+
+  for (const c of d.characters) {
+    const w = `character ${c.id}`
+    add(`${w}.summary`, c.summary.chapter, c.summary.text)
+    if (c.horse) add(`${w}.horse`, c.horse.chapter, c.horse.text)
+    c.biography.forEach((g, i) => add(`${w}.biography[${i}]`, g.chapter, g.text))
+    c.motivation.forEach((g, i) => add(`${w}.motivation[${i}]`, g.chapter, g.text))
+  }
+  for (const a of d.abilities)
+    a.description.forEach((g, i) => add(`ability ${a.id}.description[${i}]`, g.chapter, g.text))
+  for (const s of d.stages)
+    s.summary.forEach((g, i) => add(`stage ${s.id}.summary[${i}]`, g.chapter, g.text))
+  for (const e of d.events) add(`event ${e.id}`, e.chapter, `${e.title} ${e.summary}`)
+  for (const r of d.relationships)
+    add(`relationship ${r.id}`, r.chapter, `${r.label} ${r.description}`)
+
+  // Names and the chapter from which each may be shown.
+  const names: [string, number][] = []
+  for (const a of d.abilities) {
+    names.push([a.name, a.namedChapter ?? a.chapter])
+    for (const s of a.stages) names.push([s.name, s.chapter])
+  }
+  for (const c of d.characters) names.push([c.name, c.firstChapter])
+
+  const CITE = /\b(?:chapters?|ch\.)\s*(\d+)(?:\s*(?:[–-]|to|and)\s*(\d+))?/gi
+  for (const t of texts) {
+    for (const m of t.text.matchAll(CITE)) {
+      const n = Math.max(Number(m[1]), m[2] ? Number(m[2]) : 0)
+      if (n > t.gate) out.push(`${t.where}: text cites ch.${n} past its gate ch.${t.gate}`)
+    }
+    for (const [name, from] of names) {
+      if (from > t.gate && t.text.includes(name))
+        out.push(`${t.where}: text names "${name}" (ch.${from}) before its gate ch.${t.gate}`)
+    }
+  }
+  return out
 }

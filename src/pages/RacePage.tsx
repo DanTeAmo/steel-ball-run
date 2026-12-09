@@ -78,8 +78,9 @@ export default function RacePage() {
     const only =
       onlySelected && selectedStageId ? new Set(getStage(selectedStageId)?.routeLocationIds) : null
     return locations.filter((l) => {
-      if (only) return only.has(l.id) || l.id === placeId
-      return l.chapter <= view || viaStages.has(l.id)
+      // "Selected stage only" narrows what is shown; it never unseals anything.
+      const visible = l.chapter <= view || viaStages.has(l.id)
+      return only ? visible && (only.has(l.id) || l.id === placeId) : visible
     })
   }, [visibleStages, view, onlySelected, selectedStageId, placeId])
   const visibleEvents = useMemo(() => events.filter((e) => e.chapter <= view), [view])

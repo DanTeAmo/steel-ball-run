@@ -74,6 +74,31 @@ describe('archive data integrity', () => {
     expect(validateArchive(d).join('\n')).toMatch(/before funny-valentine's dossier/)
   })
 
+  it('detects a text that cites a chapter after its own gate', () => {
+    const d = data()
+    const e = d.events.find((x) => x.chapter < 50)!
+    e.summary += ` In chapter ${e.chapter + 3} something else happens.`
+    expect(validateArchive(d).join('\n')).toMatch(
+      new RegExp(`event ${e.id}: text cites ch\\.${e.chapter + 3} past its gate ch\\.${e.chapter}`),
+    )
+  })
+
+  it('detects a chapter range that ends after the gate', () => {
+    const d = data()
+    const r = d.relationships.find((x) => x.chapter < 80)!
+    r.description += ` (chapters ${r.chapter}–${r.chapter + 5})`
+    expect(validateArchive(d).join('\n')).toMatch(/text cites ch\.\d+ past its gate/)
+  })
+
+  it('detects a text that names an ability stage before it appears', () => {
+    const d = data()
+    const r = d.relationships.find((x) => x.chapter < 77)!
+    r.description += ' Later this leads to Love Train.'
+    expect(validateArchive(d).join('\n')).toMatch(
+      new RegExp(`relationship ${r.id}: text names "Love Train" \\(ch\\.77\\) before its gate`),
+    )
+  })
+
   it('detects coordinates outside the United States', () => {
     const d = data()
     d.locations.features[0]!.geometry.coordinates = [2.35, 48.85]
