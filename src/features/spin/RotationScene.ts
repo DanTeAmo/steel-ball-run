@@ -138,7 +138,7 @@ export class RotationScene {
     const placeholder = new THREE.SphereGeometry(1, 48, 32)
     this.sphere = new THREE.Mesh(
       placeholder,
-      new THREE.MeshStandardMaterial({ color: 0x4f7a2a, metalness: 0.88, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x6f9a45, metalness: 0.88, roughness: 0.3 }),
     )
     this.body.add(this.sphere)
     this.disposables.push(placeholder, this.sphere.material)
@@ -225,7 +225,15 @@ export class RotationScene {
         throw new Error('Expected the SteelBall mesh with its PBR material')
       const geometry = mesh.geometry as THREE.BufferGeometry
       const material = mesh.material
-      const textures = [material.map, material.normalMap].filter((t) => t !== null)
+      // Colour, normals and the wear map (glTF packs roughness and metalness in one texture,
+      // so the loader hands the same object to both slots: count it once).
+      const textures = [
+        ...new Set(
+          [material.map, material.normalMap, material.roughnessMap, material.metalnessMap].filter(
+            (t) => t !== null,
+          ),
+        ),
+      ]
       if (this.disposed) {
         geometry.dispose()
         material.dispose()

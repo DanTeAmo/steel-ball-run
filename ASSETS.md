@@ -68,11 +68,11 @@ No image in this table depicts the manga or its characters. The period photograp
 
 | File | What | Made by | License | Used for |
 |---|---|---|---|---|
-| `models/steel-ball/steel-ball.glb` (5.7 MB) | Gyro Zeppeli's steel ball: one mesh `SteelBall`, 51,672 triangles, radius 1 centred on the origin; one PBR material (olive metallic enamel and ink) with a 3072×2048 colour atlas and a 256 px tiling normal map | DanTeAmo, 2026. Procedural model (generator `assets-src/models/steel-ball/generate.py`, no source mesh or external textures). Design after the ball in Hirohiko Araki's *Steel Ball Run* | Model © 2026 DanTeAmo, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): credit DanTeAmo, non-commercial use only. The licence covers the mesh, textures and generator, not the ball's design, which is Araki's (© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha), used as fan material | The Spin, experiment 02 |
+| `models/steel-ball/steel-ball.glb` (6.4 MB) | Gyro Zeppeli's steel ball: one mesh `SteelBall`, 51,672 triangles, radius 1 centred on the origin; one PBR material (worn olive metallic enamel and ink) with a 3072×2048 colour atlas, a 256 px tiling normal map and a 1536×1024 roughness/metalness wear map | DanTeAmo, 2026. Procedural model (generator `assets-src/models/steel-ball/generate.py`, no source mesh or external textures). Design after the ball in Hirohiko Araki's *Steel Ball Run* | Model © 2026 DanTeAmo, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): credit DanTeAmo, non-commercial use only. The licence covers the mesh, textures and generator, not the ball's design, which is Araki's (© Hirohiko Araki / LUCKY LAND COMMUNICATIONS / Shueisha), used as fan material | The Spin, experiment 02 |
 
 The original GLB, its generator and the supplier's notes live in `assets-src/models/steel-ball/`
 (not deployed). The served file is the same model repacked by `node scripts/pack-steel-ball.mjs`:
-both images become lossless WebP (`EXT_texture_webp`), checked pixel by pixel; geometry, UVs,
+all three images become lossless WebP (`EXT_texture_webp`), checked pixel by pixel; geometry, UVs,
 vertex colours and material values are copied byte for byte. The studio light field in
 `src/features/spin/studio.ts` comes with the model (`studio.js`), stored as half floats.
 
