@@ -17,6 +17,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, lazy: page(() => import('../pages/HomePage')) },
       { path: 'race', lazy: page(() => import('../pages/RacePage')) },
+      { path: 'race/moments/:slug', lazy: page(() => import('../pages/MomentPage')) },
       { path: 'race/:stageId', lazy: page(() => import('../pages/RacePage')) },
       { path: 'dossiers', lazy: page(() => import('../pages/DossiersPage')) },
       { path: 'dossiers/:characterId', lazy: page(() => import('../pages/CharacterPage')) },

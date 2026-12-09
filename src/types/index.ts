@@ -131,6 +131,12 @@ export interface ArchiveEvent {
   /** Last chapter of a multi-chapter event. */
   endChapter?: ChapterNumber
   locationId: string | null
+  /**
+   * For events the sources place on the race course during their stage but at no named spot:
+   * an illustrative position (0–1) along the stage's reconstructed route. Never set together
+   * with locationId. Events with neither are listed off the map.
+   */
+  routePlacement?: number
   characterIds: string[]
   summary: string
   sourceIds: string[]

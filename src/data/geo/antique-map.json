@@ -1,0 +1,104 @@
+{
+  "image": {
+    "lo": "assets/maps/rand-mcnally-1886-lo.webp",
+    "hi": "assets/maps/rand-mcnally-1886-hi.webp",
+    "width": 8000,
+    "height": 5706,
+    "title": "Rand McNally & Co.’s New Commercial Map of the United States and Canada (1886)",
+    "credit": "Rand McNally & Co., 1886, public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Rand,_Mc_Nally_and_Co%27s._New_Commercial_map_of_the_United_States_and_Canada,_showing_all_the_railronds,_counties_and_principal_towns_up_to_date..._55_miles_to_1_inch_-_btv1b532582124.jpg"
+  },
+  "homeBounds": [
+    700,
+    1500,
+    7500,
+    4550
+  ],
+  "controlPoints": [
+    {
+      "name": "San Diego",
+      "lng": -117.16,
+      "lat": 32.72,
+      "x": 1082,
+      "y": 3940
+    },
+    {
+      "name": "Yuma",
+      "lng": -114.63,
+      "lat": 32.69,
+      "x": 1398,
+      "y": 3993
+    },
+    {
+      "name": "El Paso",
+      "lng": -106.49,
+      "lat": 31.76,
+      "x": 2418,
+      "y": 4312
+    },
+    {
+      "name": "Denver",
+      "lng": -104.99,
+      "lat": 39.74,
+      "x": 2739,
+      "y": 3014
+    },
+    {
+      "name": "Cheyenne",
+      "lng": -104.82,
+      "lat": 41.14,
+      "x": 2784,
+      "y": 2783
+    },
+    {
+      "name": "Kansas City",
+      "lng": -94.58,
+      "lat": 39.1,
+      "x": 3950,
+      "y": 3180
+    },
+    {
+      "name": "St. Louis",
+      "lng": -90.2,
+      "lat": 38.63,
+      "x": 4530,
+      "y": 3240
+    },
+    {
+      "name": "New Orleans",
+      "lng": -90.07,
+      "lat": 29.95,
+      "x": 4655,
+      "y": 4730
+    },
+    {
+      "name": "Chicago",
+      "lng": -87.63,
+      "lat": 41.88,
+      "x": 4872,
+      "y": 2658
+    },
+    {
+      "name": "Mackinaw City",
+      "lng": -84.73,
+      "lat": 45.78,
+      "x": 5130,
+      "y": 1965
+    },
+    {
+      "name": "New York",
+      "lng": -74.01,
+      "lat": 40.71,
+      "x": 6835,
+      "y": 2568
+    },
+    {
+      "name": "Boston",
+      "lng": -71.06,
+      "lat": 42.36,
+      "x": 7155,
+      "y": 2175
+    }
+  ],
+  "_note": "Control points: printed town positions read off the 8000 px scan by eye; second-order polynomial fit (src/features/race/georef.ts). Cañon City was kept out of the fit as an independent check."
+}

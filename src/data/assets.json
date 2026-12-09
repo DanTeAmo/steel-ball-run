@@ -158,5 +158,115 @@
     "source": "https://openfreemap.org/",
     "license": "Free to use with attribution; map data © OpenStreetMap contributors (ODbL)",
     "use": "Race map, toggleable layer"
+  },
+  {
+    "id": "map-rand-mcnally-1886",
+    "path": "assets/maps/rand-mcnally-1886-{lo,hi}.webp",
+    "title": "Rand McNally & Co.’s New Commercial Map of the United States and Canada",
+    "author": "Rand McNally & Co., Chicago",
+    "date": "1886",
+    "source": "https://commons.wikimedia.org/wiki/File:Rand,_Mc_Nally_and_Co%27s._New_Commercial_map_of_the_United_States_and_Canada,_showing_all_the_railronds,_counties_and_principal_towns_up_to_date..._55_miles_to_1_inch_-_btv1b532582124.jpg",
+    "license": "Public domain (PD-old / PD-US-expired); scan: Bibliothèque nationale de France",
+    "use": "1890 race map base layer, georeferenced"
+  },
+  {
+    "id": "img-chicago",
+    "path": "assets/landscapes/chicago-wabash-avenue-1907.webp",
+    "title": "Wabash Ave., Chicago",
+    "author": "Detroit Publishing Co.",
+    "date": "1907",
+    "source": "https://commons.wikimedia.org/wiki/File:Wabash_Ave.,_Chicago,_Ill._LCCN96504942.jpg",
+    "license": "Public domain",
+    "use": "Stage 5 record"
+  },
+  {
+    "id": "img-independence-hall",
+    "path": "assets/landscapes/philadelphia-independence-hall-1900.webp",
+    "title": "Independence Hall, Philadelphia",
+    "author": "Detroit Photographic Co.",
+    "date": "1900",
+    "source": "https://commons.wikimedia.org/wiki/File:Independence_Hall,_Philadelphia-LCCN2008679522.jpg",
+    "license": "Public domain",
+    "use": "Stage 7 record, Independence Hall moment"
+  },
+  {
+    "id": "img-brooklyn-bridge",
+    "path": "assets/landscapes/brooklyn-bridge-uss-maine-1895.webp",
+    "title": "USS Maine passing under the Brooklyn Bridge",
+    "author": "Detroit Publishing Co.",
+    "date": "1895–98",
+    "source": "https://commons.wikimedia.org/wiki/File:LC-DIG-DET-4a05501_(18563506308).jpg",
+    "license": "Public domain",
+    "use": "Final-stage moment"
+  },
+  {
+    "id": "img-gettysburg",
+    "path": "assets/landscapes/gettysburg-from-the-west-1863.webp",
+    "title": "Gettysburg from the West",
+    "author": "attributed to Timothy H. O’Sullivan",
+    "date": "1863",
+    "source": "https://commons.wikimedia.org/wiki/File:Attributed_to_timothy_h_osullivan_gettysburg_from_the_west_the_town_of101202).jpg",
+    "license": "Public domain",
+    "use": "Gettysburg moment"
+  },
+  {
+    "id": "img-mackinac",
+    "path": "assets/landscapes/straits-of-mackinac-ferry-sainte-marie-1900.webp",
+    "title": "S.S. Sainte Marie, Straits of Mackinaw",
+    "author": "Detroit Publishing Co.",
+    "date": "c. 1900",
+    "source": "https://commons.wikimedia.org/wiki/File:S.S._Sainte_Marie,_Straits_of_Machinaw,_plies_between_St._Ignace_and_Mackinaw_City_(NYPL_b12647398-62149).tiff",
+    "license": "Public domain",
+    "use": "Stage 6 record, ice-crossing moment"
+  },
+  {
+    "id": "img-petrified-forest",
+    "path": "assets/landscapes/arizona-petrified-forest-eagle-head-c1900.webp",
+    "title": "Eagle Head, Petrified Forest of Arizona",
+    "author": "C. C. Pierce",
+    "date": "c. 1900",
+    "source": "https://commons.wikimedia.org/wiki/File:Man_sitting_near_the_top_of_Eagle_Head_(rock_formation)_in_the_petrified_forest_of_Arizona,_ca.1900_(CHS-1297).jpg",
+    "license": "Public domain",
+    "use": "Stage 2 record"
+  },
+  {
+    "id": "img-kansas-city",
+    "path": "assets/landscapes/kansas-city-city-market-1906.webp",
+    "title": "City market, Kansas City, Mo.",
+    "author": "Detroit Publishing Co.",
+    "date": "1906",
+    "source": "https://commons.wikimedia.org/wiki/File:City_market,_Kansas_City,_Mo._-_LOC_4a13237a.jpg",
+    "license": "Public domain",
+    "use": "Stage 4 record"
+  },
+  {
+    "id": "img-royal-gorge",
+    "path": "assets/landscapes/royal-gorge-canon-city-c1900.webp",
+    "title": "In the Royal Gorge",
+    "author": "William Henry Jackson / Detroit Publishing Co.",
+    "date": "c. 1900",
+    "source": "https://commons.wikimedia.org/wiki/File:Royal_Gorge_1900.jpg",
+    "license": "Public domain",
+    "use": "Stage 3 record"
+  },
+  {
+    "id": "img-coney-island",
+    "path": "assets/landscapes/coney-island-beach-1902.webp",
+    "title": "On the beach at Coney Island",
+    "author": "Detroit Photographic Co.",
+    "date": "1902",
+    "source": "https://commons.wikimedia.org/wiki/File:On_the_beach_at_Coney_Island-LCCN2008678167.jpg",
+    "license": "Public domain",
+    "use": "Stage 9 record"
+  },
+  {
+    "id": "img-trinity-church",
+    "path": "assets/landscapes/trinity-church-wall-street-1910.webp",
+    "title": "Trinity Church",
+    "author": "Bain News Service",
+    "date": "1910",
+    "source": "https://commons.wikimedia.org/wiki/File:Trinity_Church_LCCN2014694393.jpg",
+    "license": "Public domain",
+    "use": "Final standings moment"
   }
 ]

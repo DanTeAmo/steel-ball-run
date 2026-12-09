@@ -40,6 +40,17 @@ Coordinates are those of the real places, taken from English Wikipedia (`wp-*` i
 - **Single-source facts:** most chapter numbers for ability debuts and Corpse events rest on JoJo's Bizarre Encyclopedia alone. They should be checked against the printed volumes before the archive is treated as authoritative.
 - **Spoiler gates:** where the sources give no reveal chapter for a detail (for example Lucy's maiden name), the gate is the dossier's opening chapter. This is a reading-experience setting, not a canon claim.
 
+## Where moments sit on the 1890 map
+
+Each event in `events.json` is a "moment". Its star is placed only from verified data:
+
+- **At a place** when the event has a `locationId` (a real place with real coordinates).
+- **On its stage** when the sources put it on the race course during that stage but name no spot (the
+  Arizona desert, the Rocky Mountains, near Kansas City). `routePlacement` gives an illustrative position
+  along the reconstructed route, and the card says so.
+- **Off the map** otherwise, for example the President's first appearance or Lucy inside his compound. These
+  stars sit in a separate rail under the map, never on the route.
+
 ## Mathematics and physics
 
 | Id | Source |

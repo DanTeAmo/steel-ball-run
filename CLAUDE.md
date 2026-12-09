@@ -28,6 +28,8 @@ Sections: **The Race** (MapLibre map), **The Dossiers** (characters + Cytoscape 
 - Spoilers: `features/spoilers`. `canSee(chapter, revealKey)`; `<Sealed>` for single values, `<GatedList>` for lists (it hides *which* chapters hold future entries). Sealed UI must never show names, titles or images of hidden content. Dossiers open at `firstChapter` (first appearance under that name).
 - Heavy libs are code-split: MapLibre (`features/race/RaceMap`, worker via `setWorkerUrl`), Cytoscape (`RelationshipGraph`), Three.js (`RotationScene`, imperative class with full `dispose()`), GSAP (dynamic import on home only).
 - `maplibre-gl.css` is unlayered and beats Tailwind utilities — style map containers via wrappers.
+- The Race defaults to the 1890 map (`AntiqueMap`): a public-domain Rand McNally 1886 scan, georeferenced in `data/geo/antique-map.json` (polynomial fit in `georef.ts`), with the route as a Catmull–Rom curve and event stars from `features/race/moments.ts`. `?map=modern` switches to MapLibre. Never place an event without `locationId`/`routePlacement` on the route. Moment articles live at `/race/moments/:slug`.
+- `scripts/optimize-images.mjs` skips `assets-src/characters` and `assets-src/maps`: those are hand-prepared (spoiler crops, two map resolutions). Regenerate them by hand only.
 - WebGL absent → SVG map (`ArchiveMapSvg`) / text fallback. Widgets that can throw sit in `ErrorBoundary`.
 
 ## Design (BIZARRE system, v0.2)

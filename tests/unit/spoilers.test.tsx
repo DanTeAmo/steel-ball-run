@@ -154,7 +154,7 @@ describe('navigation and linked records', () => {
   })
 
   it('uses the printed map when WebGL is unavailable', async () => {
-    renderAt('/race', { enabled: false })
+    renderAt('/race?map=modern', { enabled: false })
     expect(await screen.findByText(/has no WebGL/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Printed map of the race route/ })).toBeInTheDocument()
   })

@@ -161,6 +161,13 @@ export function validateArchive(d: ArchiveData): string[] {
     }
     refs(w, [e.stageId], stageIds, 'stage')
     if (e.locationId !== null) refs(w, [e.locationId], locationIds, 'location')
+    if (e.routePlacement !== undefined) {
+      if (e.locationId !== null) err(`${w}: routePlacement and locationId are exclusive`)
+      if (!(e.routePlacement >= 0 && e.routePlacement <= 1)) err(`${w}: routePlacement outside 0–1`)
+      const st = d.stages.find((s) => s.id === e.stageId)
+      if (st && st.routeLocationIds.length < 2)
+        err(`${w}: stage ${st.id} has no drawn route to place on`)
+    }
     refs(w, e.characterIds, characterIds, 'character')
     const stage = d.stages.find((s) => s.id === e.stageId)
     if (stage && (e.chapter < stage.startChapter || e.chapter > stage.endChapter + 1))

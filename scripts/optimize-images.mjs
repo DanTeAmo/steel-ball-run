@@ -17,8 +17,16 @@ function* walk(dir) {
   }
 }
 
+// Character art and the base map are prepared by hand (crops that remove spoilers, two map
+// resolutions), so this script must never regenerate them. See ASSETS.md.
+const MANUAL = ['characters', 'maps']
+// Originals kept for reference but not published.
+const UNPUBLISHED = ['san-diego-coronado-birds-eye-1880s']
+
 for (const file of walk(src)) {
   const rel = relative(src, file)
+  const top = rel.split(/[\\/]/)[0]
+  if (MANUAL.includes(top) || UNPUBLISHED.some((n) => rel.includes(n))) continue
   const target = join(out, rel.slice(0, -extname(rel).length) + '.webp')
   mkdirSync(dirname(target), { recursive: true })
   const info = await sharp(file)

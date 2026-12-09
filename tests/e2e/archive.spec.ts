@@ -40,14 +40,14 @@ test('deep links survive a reload and history works', async ({ page }) => {
 test('the race map loads and a stage can be selected', async ({ page }) => {
   const errors = watchErrors(page)
   await progress(page, 95, false)
-  await page.goto('/race')
+  await page.goto('/race?map=modern')
   await expect(page.locator('.maplibregl-canvas')).toBeVisible()
   await expect(page.locator('.map-marker')).toHaveCount(14)
   await page.getByRole('link', { name: /Cañon City to Kansas City/ }).click()
-  await expect(page).toHaveURL(/\/race\/4th-stage$/)
+  await expect(page).toHaveURL(/\/race\/4th-stage\?map=modern$/)
   await expect(page.getByRole('heading', { name: '4th Stage' })).toBeVisible()
   await page.getByRole('button', { name: /Close stage record/ }).click()
-  await expect(page).toHaveURL(/\/race$/)
+  await expect(page).toHaveURL(/\/race\?map=modern$/)
   expect(errors).toEqual([])
 })
 
@@ -117,4 +117,38 @@ test('mobile menu navigates between sections', async ({ page, isMobile, viewport
     .click()
   await expect(page).toHaveURL(/\/spin$/)
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
+})
+
+test('the 1890 map shows moment cards and opens their articles', async ({
+  page,
+  isMobile,
+  viewport,
+}) => {
+  test.skip(isMobile || (viewport?.width ?? 1440) < 1000, 'hover cards are a desktop interaction')
+  const errors = watchErrors(page)
+  await progress(page, 95, false)
+  await page.goto('/race')
+  const star = page.getByRole('button', { name: /^Gettysburg junkyard|The Gettysburg junkyard/ })
+  await expect(star).toBeVisible()
+  await star.hover()
+  const card = page.getByRole('link', { name: /The Gettysburg junkyard/ })
+  await expect(card).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/card.png` })
+  await card.click()
+  await expect(page).toHaveURL(/\/race\/moments\/gettysburg-junkyard$/)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'The Gettysburg junkyard' }),
+  ).toBeVisible()
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/article.png`, fullPage: true })
+  expect(errors).toEqual([])
+})
+
+test('moments beyond the reading progress stay off the map', async ({ page }) => {
+  await progress(page, 30)
+  await page.goto('/race')
+  await expect(page.getByRole('button', { name: /Dinosaurs in the Rockies/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Gettysburg/ })).toHaveCount(0)
+  await page.goto('/race/moments/gettysburg-junkyard')
+  await expect(page.getByRole('heading', { name: 'Sealed moment' })).toBeVisible()
 })

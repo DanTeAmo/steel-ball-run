@@ -56,7 +56,7 @@ for (const vp of vps) {
         window.scrollTo(0, 0)
       })
     }
-    await page.waitForTimeout(1400)
+    await page.waitForTimeout(Number(process.env.WAIT ?? 1400))
     const name = `${vp}${r.replace(/[/?=&]+/g, '_') || '_home'}.png`
     await page.screenshot({ path: `${out}/${name}`, fullPage: full })
     console.log(`${name}`)

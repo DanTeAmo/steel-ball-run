@@ -5,3 +5,5 @@ test-results
 *.local
 .DS_Store
 assets-src
+
+.vercel

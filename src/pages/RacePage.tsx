@@ -7,6 +7,8 @@ import { ProgressPrompt } from '../features/spoilers/ProgressPrompt'
 import { StagePanel, LocationPanel } from '../features/race/StagePanel'
 import { RaceTimeline } from '../features/race/RaceTimeline'
 import { ArchiveMapSvg } from '../features/race/ArchiveMapSvg'
+import { moments } from '../features/race/moments'
+import { OffMapMoments } from '../features/race/OffMapMoments'
 import { journeyProgress } from '../features/race/route'
 import type { MapLayers } from '../features/race/RaceMap'
 import { hasWebGL } from '../utils/webgl'
@@ -15,6 +17,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 
 const RaceMap = lazy(() => import('../features/race/RaceMap'))
+const AntiqueMap = lazy(() => import('../features/race/AntiqueMap'))
 
 export default function RacePage() {
   const { stageId: stageSlug } = useParams()
@@ -68,10 +71,32 @@ export default function RacePage() {
     })
   }, [visibleStages, view, onlySelected, selectedStageId, placeId])
   const visibleEvents = useMemo(() => events.filter((e) => e.chapter <= view), [view])
+  // The 1890 map is the default view; ?map=modern switches to the MapLibre map.
+  const mapView = search.get('map') === 'modern' ? 'modern' : '1890'
+  // Keep the chosen map style while moving between stages.
+  const withMap = (path: string) => (mapView === 'modern' ? `${path}?map=modern` : path)
+  const setMapView = (v: '1890' | 'modern') => {
+    const next = new URLSearchParams(search)
+    if (v === 'modern') next.set('map', 'modern')
+    else next.delete('map')
+    setSearch(next, { replace: true })
+  }
+  const visibleStageIds = useMemo(() => new Set(visibleStages.map((s) => s.id)), [visibleStages])
+  const mapMoments = useMemo(
+    () =>
+      moments.filter(
+        (m) =>
+          m.placement !== 'unmapped' &&
+          m.event.chapter <= view &&
+          visibleStageIds.has(m.stage.id) &&
+          canSee(m.event.chapter, `event:${m.event.id}`),
+      ),
+    [view, visibleStageIds, canSee],
+  )
 
   const selectStage = (id: string) => {
     const s = stages.find((x) => x.id === id)
-    if (s) navigate(`/race/${s.slug}`)
+    if (s) navigate(withMap(`/race/${s.slug}`))
   }
   const selectLocation = (id: string) => {
     const next = new URLSearchParams(search)
@@ -89,6 +114,10 @@ export default function RacePage() {
   const padding = wide
     ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: 320 }
     : { top: 30, right: 30, bottom: 30, left: 30 }
+  // The 1890 map frames a stage beside the open record; the legend is collapsible, so it is ignored.
+  const antiquePadding = wide
+    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: 10 }
+    : { top: 10, right: 10, bottom: 10, left: 10 }
 
   const panel = selectedLocation ? (
     canSee(selectedLocation.chapter, `place:${selectedLocation.id}`) ||
@@ -106,7 +135,7 @@ export default function RacePage() {
     stageKnown(selectedStage.id, selectedStage.startChapter) ? (
       <StagePanel
         stage={selectedStage}
-        onClose={() => navigate('/race')}
+        onClose={() => navigate(withMap('/race'))}
         onSelectLocation={selectLocation}
       />
     ) : (
@@ -114,7 +143,7 @@ export default function RacePage() {
         label={`Stage ${selectedStage.number}`}
         chapter={selectedStage.startChapter}
         onReveal={() => reveal(`stage:${selectedStage.id}`)}
-        onClose={() => navigate('/race')}
+        onClose={() => navigate(withMap('/race'))}
       />
     )
   ) : null
@@ -179,7 +208,7 @@ export default function RacePage() {
               <li key={s.id} className="border-b-[3px] border-ink">
                 {known ? (
                   <Link
-                    to={`/race/${s.slug}`}
+                    to={withMap(`/race/${s.slug}`)}
                     aria-current={active ? 'true' : undefined}
                     className={`group grid grid-cols-[4.5rem_1fr] items-center gap-x-3 px-4 py-3 transition-colors sm:px-6 ${
                       active ? 'bg-ink text-ivory' : 'hover:bg-lime'
@@ -234,7 +263,18 @@ export default function RacePage() {
         aria-label="Map"
       >
         <div className="relative h-[62vh] min-h-[380px] bg-cobalt lg:h-auto lg:flex-1">
-          {webgl ? (
+          {mapView === '1890' ? (
+            <Suspense fallback={<MapLoading />}>
+              <AntiqueMap
+                stages={visibleStages}
+                moments={mapMoments}
+                selectedStageId={selectedStage?.id ?? null}
+                onSelectStage={selectStage}
+                resetToken={resetToken}
+                padding={antiquePadding}
+              />
+            </Suspense>
+          ) : webgl ? (
             <Suspense fallback={<MapLoading />}>
               <RaceMap
                 visibleStages={visibleStages}
@@ -274,30 +314,54 @@ export default function RacePage() {
               Legend &amp; layers
             </summary>
             <div className="space-y-3 px-3 pt-3 pb-3">
-              <ul className="space-y-1.5">
-                <li className="flex items-center gap-2">
-                  <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ink" />{' '}
-                  Confirmed real-world place
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ivory" />{' '}
-                  Approximate place
-                </li>
-                <li className="flex items-center gap-2">
-                  <svg width="24" height="6" aria-hidden="true">
-                    <path d="M0 3h24" stroke="#121116" strokeWidth="2.5" strokeDasharray="4 3" />
-                  </svg>
-                  Approximate route reconstruction
-                </li>
-                <li className="flex items-center gap-2">
-                  <svg width="24" height="6" aria-hidden="true">
-                    <path d="M0 3h24" stroke="#d5f542" strokeWidth="6" />
-                    <path d="M0 3h24" stroke="#c92c48" strokeWidth="3" />
-                  </svg>
-                  Selected stage
-                </li>
-              </ul>
-              {webgl && (
+              {mapView === '1890' ? (
+                <ul className="space-y-1.5">
+                  <li className="flex items-center gap-2">
+                    <LegendStar fill="#c92c48" /> Moment at a known place
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <LegendStar fill="#cba35c" /> Moment on the stage, spot unknown
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block size-3.5 rounded-full border-[3px] border-ink bg-ivory" />{' '}
+                    Start, San Diego
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <LegendStar fill="#121116" /> Finish, Trinity Church
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <svg width="24" height="6" aria-hidden="true">
+                      <path d="M0 3h24" stroke="#a51d1d" strokeWidth="4" />
+                    </svg>
+                    Approximate route reconstruction
+                  </li>
+                </ul>
+              ) : (
+                <ul className="space-y-1.5">
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ink" />{' '}
+                    Confirmed real-world place
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ivory" />{' '}
+                    Approximate place
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <svg width="24" height="6" aria-hidden="true">
+                      <path d="M0 3h24" stroke="#121116" strokeWidth="2.5" strokeDasharray="4 3" />
+                    </svg>
+                    Approximate route reconstruction
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <svg width="24" height="6" aria-hidden="true">
+                      <path d="M0 3h24" stroke="#d5f542" strokeWidth="6" />
+                      <path d="M0 3h24" stroke="#c92c48" strokeWidth="3" />
+                    </svg>
+                    Selected stage
+                  </li>
+                </ul>
+              )}
+              {webgl && mapView === 'modern' && (
                 <fieldset className="space-y-1 border-t border-coal/20 pt-2">
                   <legend className="label">Layers</legend>
                   <LayerToggle
@@ -327,7 +391,7 @@ export default function RacePage() {
                 checked={onlySelected}
                 onChange={setOnlySelected}
               />
-              {webgl && (
+              {(webgl || mapView === '1890') && (
                 <button
                   type="button"
                   className="btn !min-h-8 w-full justify-center !py-1 !text-sm"
@@ -339,6 +403,30 @@ export default function RacePage() {
             </div>
           </details>
 
+          {/* Map style switch */}
+          <div
+            role="group"
+            aria-label="Map style"
+            className="absolute bottom-3 left-3 z-10 flex border-[3px] border-ink bg-ivory shadow-[4px_4px_0_#121116]"
+          >
+            {(
+              [
+                ['1890', '1890 map'],
+                ['modern', 'Modern map'],
+              ] as const
+            ).map(([v, l]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={mapView === v}
+                onClick={() => setMapView(v)}
+                className={`poster px-3 py-1.5 text-base ${mapView === v ? 'bg-ink text-lime' : 'hover:bg-lime'}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+
           {/* Detail drawer (desktop) */}
           {panel && wide && (
             <div className="absolute top-3 right-14 z-10 max-h-[calc(100%-1.5rem)] w-[420px] overflow-y-auto border-[3px] border-ink bg-ivory p-6 shadow-[10px_10px_0_#121116]">
@@ -346,6 +434,8 @@ export default function RacePage() {
             </div>
           )}
         </div>
+
+        <OffMapMoments moments={moments} viewChapter={view} />
 
         <div className="border-t-[3px] border-ink">
           <RaceTimeline
@@ -364,6 +454,19 @@ export default function RacePage() {
         )}
       </section>
     </div>
+  )
+}
+
+function LegendStar({ fill }: { fill: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+      <path
+        d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"
+        fill={fill}
+        stroke="#121116"
+        strokeWidth="1.8"
+      />
+    </svg>
   )
 }
 

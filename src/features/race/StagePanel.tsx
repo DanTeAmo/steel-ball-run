@@ -6,6 +6,7 @@ import { GatedList } from '../spoilers/GatedList'
 import { useSpoilers } from '../spoilers/useSpoilers'
 import { ChapterTag, SourceList } from '../../components/ui/SourceList'
 import { formatCoord } from '../../utils/format'
+import { STAGE_PHOTO } from './moments'
 
 export function StagePanel({
   stage,
@@ -50,6 +51,21 @@ export function StagePanel({
         </button>
       </header>
 
+      {STAGE_PHOTO[stage.id] && (
+        <figure className="mt-4">
+          <div className="aspect-[16/9] overflow-hidden border-[3px] border-ink">
+            <img
+              src={`${import.meta.env.BASE_URL}${STAGE_PHOTO[stage.id]!.src}`}
+              alt={STAGE_PHOTO[stage.id]!.alt}
+              className="h-full w-full object-cover sepia-[0.15]"
+              loading="lazy"
+            />
+          </div>
+          <figcaption className="catalog mt-1 text-dust">
+            {STAGE_PHOTO[stage.id]!.alt} — {STAGE_PHOTO[stage.id]!.credit}
+          </figcaption>
+        </figure>
+      )}
       <p className="editorial mt-5 text-3xl leading-[1.05]">
         {stage.from} <span className="poster not-italic text-crimson">→</span> {stage.to}
       </p>

@@ -24,6 +24,18 @@ the right SBR character; details and alternatives are in [`docs/character-art-ma
 The chapter 49 colour page of Lucy was downloaded but not used: its printed title names another Stand, and the
 scene may show her in disguise (chapters 48–50), which would spoil the dossier at chapter 36.
 
+## 1890 race map
+
+| File | Title | Author | Date | Source | License | Used for |
+|---|---|---|---|---|---|---|
+| `maps/rand-mcnally-1886-lo.webp` (3000 px), `maps/rand-mcnally-1886-hi.webp` (6400 px) | New Commercial Map of the United States and Canada | Rand McNally & Co., Chicago | 1886 | [Commons](https://commons.wikimedia.org/wiki/File:Rand,_Mc_Nally_and_Co%27s._New_Commercial_map_of_the_United_States_and_Canada,_showing_all_the_railronds,_counties_and_principal_towns_up_to_date..._55_miles_to_1_inch_-_btv1b532582124.jpg) (scan: BnF Gallica) | Public domain (PD-old, PD-US-expired) | Base of the 1890 race map |
+
+The map is georeferenced by eye: the printed positions of 12 towns were read off the 8000 px scan and a
+second-order polynomial was fitted (`src/data/geo/antique-map.json`, `src/features/race/georef.ts`).
+Typical error is 10–35 px on the full sheet (a few screen pixels at normal zoom); Cañon City, kept out of
+the fit, lands 23 px from its printed position. The 1886 engraving is itself not perfectly accurate.
+The red route and the stars are drawn by the archive; the series' own logo is not reproduced.
+
 ## Images
 
 | File | Title | Author | Date | Source | License | Used for |
@@ -37,7 +49,18 @@ scene may show her in disguise (chapters 48–50), which would spoil the dossier
 | `landscapes/san-diego-view-of-town-c1898.webp` | View of Town, San Diego, Calif. | Detroit Photographic Co. | after 1898 | [Commons](https://commons.wikimedia.org/wiki/File:View_of_Town,_San_Diego,_Calif_(NYPL_b12647398-67752).tiff) | Public domain in the US (pre-1931) | Available, not yet displayed |
 | `assets-src/landscapes/san-diego-coronado-birds-eye-1880s.jpg` | Bird's eye view of Coronado Beach and San Diego | E. S. Moore | 1880s | [Commons](https://commons.wikimedia.org/wiki/File:Bird%27s_eye_view_of_Coronado_Beach,_San_Diego_Bay_and_city_of_San_Diego,_Cal._in_distance_LOC_86690660.jpg) | Public domain in the US (pre-1931); PD Mark 1.0 | Reserve, not deployed |
 
-No image depicts the manga or its characters. The period photographs are context, and their captions say so.
+| `landscapes/arizona-petrified-forest-eagle-head-c1900.webp` | Eagle Head, Petrified Forest of Arizona | C. C. Pierce | c. 1900 | [Commons](https://commons.wikimedia.org/wiki/File:Man_sitting_near_the_top_of_Eagle_Head_(rock_formation)_in_the_petrified_forest_of_Arizona,_ca.1900_(CHS-1297).jpg) | Public domain | Stage 2 record |
+| `landscapes/royal-gorge-canon-city-c1900.webp` | In the Royal Gorge | W. H. Jackson / Detroit Publishing Co. | c. 1900 | [Commons](https://commons.wikimedia.org/wiki/File:Royal_Gorge_1900.jpg) | Public domain | Stage 3 record |
+| `landscapes/kansas-city-city-market-1906.webp` | City market, Kansas City, Mo. | Detroit Publishing Co. | 1906 | [Commons](https://commons.wikimedia.org/wiki/File:City_market,_Kansas_City,_Mo._-_LOC_4a13237a.jpg) | Public domain | Stage 4 record |
+| `landscapes/chicago-wabash-avenue-1907.webp` | Wabash Ave., Chicago | Detroit Publishing Co. | 1907 | [Commons](https://commons.wikimedia.org/wiki/File:Wabash_Ave.,_Chicago,_Ill._LCCN96504942.jpg) | Public domain | Stage 5 record |
+| `landscapes/straits-of-mackinac-ferry-sainte-marie-1900.webp` | S.S. Sainte Marie, Straits of Mackinaw | Detroit Publishing Co. | c. 1900 | [Commons](https://commons.wikimedia.org/wiki/File:S.S._Sainte_Marie,_Straits_of_Machinaw,_plies_between_St._Ignace_and_Mackinaw_City_(NYPL_b12647398-62149).tiff) | Public domain | Stage 6 record, ice-crossing moment |
+| `landscapes/gettysburg-from-the-west-1863.webp` | Gettysburg from the West | attributed to T. H. O’Sullivan | 1863 | [Commons](https://commons.wikimedia.org/wiki/File:Attributed_to_timothy_h_osullivan_gettysburg_from_the_west_the_town_of101202).jpg) | Public domain | Gettysburg moment |
+| `landscapes/philadelphia-independence-hall-1900.webp` | Independence Hall, Philadelphia | Detroit Photographic Co. | 1900 | [Commons](https://commons.wikimedia.org/wiki/File:Independence_Hall,_Philadelphia-LCCN2008679522.jpg) | Public domain | Stage 7 record, Independence Hall moment |
+| `landscapes/brooklyn-bridge-uss-maine-1895.webp` | USS Maine passing under the Brooklyn Bridge | Detroit Publishing Co. | 1895–98 | [Commons](https://commons.wikimedia.org/wiki/File:LC-DIG-DET-4a05501_(18563506308).jpg) | Public domain | Final-stage moment |
+| `landscapes/coney-island-beach-1902.webp` | On the beach at Coney Island | Detroit Photographic Co. | 1902 | [Commons](https://commons.wikimedia.org/wiki/File:On_the_beach_at_Coney_Island-LCCN2008678167.jpg) | Public domain | Stage 9 record |
+| `landscapes/trinity-church-wall-street-1910.webp` | Trinity Church | Bain News Service | 1910 | [Commons](https://commons.wikimedia.org/wiki/File:Trinity_Church_LCCN2014694393.jpg) | Public domain | Final-standings moment |
+
+No image in this table depicts the manga or its characters. The period photographs are context, and their captions say so.
 
 ## Replacing character art
 

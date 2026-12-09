@@ -30,7 +30,11 @@ sealed, including names, results, abilities, map routes and graph edges.
 
 ## Features
 
-**The Race** (`/race`, `/race/:stageId`)
+**The Race** (`/race`, `/race/:stageId`, `/race/moments/:slug`)
+- The default view is a georeferenced 1886 Rand McNally wall map (public domain) with the route drawn as a
+  red line from San Diego to the star at Trinity Church. Stars mark key moments: hovering one shows a card
+  with a picture and summary, and clicking opens a short article. Moments with no known place sit in an
+  "off the map" rail instead of being placed on the route. Pan, zoom and fly-to-stage work as on a map.
 - MapLibre GL map. Local Natural Earth base layers always load. An optional OpenFreeMap detail layer
   can be toggled, and the map falls back to the local layers if the tiles are unreachable.
 - Fourteen real places, marked as confirmed or approximate, with their coordinates.

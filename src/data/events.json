@@ -15,14 +15,14 @@
   },
   {
     "id": "ev-nails", "slug": "tusk-first-shown", "title": "Johnny's nails begin to spin",
-    "chapter": 19, "stageId": "stage-2", "locationId": null,
+    "chapter": 19, "stageId": "stage-2", "locationId": null, "routePlacement": 0.42,
     "characterIds": ["johnny-joestar", "gyro-zeppeli"],
     "summary": "In the Arizona desert, Johnny's fingernails first fire as spinning projectiles — the ability later named Tusk.",
     "sourceIds": ["jw-tusk"]
   },
   {
     "id": "ev-left-arm", "slug": "corpse-left-arm", "title": "A corpse in the desert",
-    "chapter": 20, "stageId": "stage-2", "locationId": null,
+    "chapter": 20, "stageId": "stage-2", "locationId": null, "routePlacement": 0.62,
     "characterIds": ["johnny-joestar"],
     "summary": "Johnny comes upon the first part of the Saint's Corpse, a left arm, during the desert crossing.",
     "sourceIds": ["jw-johnny", "jw-corpse"]
@@ -36,14 +36,14 @@
   },
   {
     "id": "ev-dinosaurs", "slug": "scary-monsters", "title": "Dinosaurs in the Rockies",
-    "chapter": 28, "endChapter": 31, "stageId": "stage-3", "locationId": null,
+    "chapter": 28, "endChapter": 31, "stageId": "stage-3", "locationId": null, "routePlacement": 0.5,
     "characterIds": ["diego-brando", "gyro-zeppeli", "johnny-joestar"],
     "summary": "In the Rocky Mountains, Dr. Ferdinand's Stand, Scary Monsters, turns living things into dinosaurs — Diego among them. Diego comes away with the ability as his own.",
     "sourceIds": ["jw-scary-monsters", "jw-diego"]
   },
   {
     "id": "ev-green-tomb", "slug": "green-tomb", "title": "The spine at the Green Tomb",
-    "chapter": 37, "endChapter": 39, "stageId": "stage-4", "locationId": null,
+    "chapter": 37, "endChapter": 39, "stageId": "stage-4", "locationId": null, "routePlacement": 0.88,
     "characterIds": ["lucy-steel", "johnny-joestar", "gyro-zeppeli", "diego-brando"],
     "summary": "Near Kansas City the spine of the Corpse surfaces at the Green Tomb. Lucy holds it, then asks Johnny and Gyro for help; in a storm Gyro's ball strikes Diego and injures Silver Bullet.",
     "sourceIds": ["jw-corpse", "jw-lucy", "jw-diego"]
