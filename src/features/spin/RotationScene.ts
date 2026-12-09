@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { takeSteelBall } from './steelBallAsset'
 import { steelStudio } from './studio'
 
 export type AxisKey = 'x' | 'y' | 'z' | 'oblique'
@@ -30,8 +32,7 @@ export interface Telemetry {
   model: ModelStatus
 }
 
-/** Gyro's steel ball: radius 1, centred on the origin, hexagon axis along +Z (see ASSETS.md). */
-const MODEL_URL = `${import.meta.env.BASE_URL}assets/models/steel-ball/steel-ball.glb`
+/** Gyro's steel ball (steelBallAsset.ts): radius 1, centred on the origin, hexagon axis along +Z. */
 /** Camera the model's author lit it for, and the display pose that matches their renders. */
 const HOME_CAMERA = new THREE.Vector3(2.6, 1.7, 3.4)
 const MODEL_POSE = new THREE.Euler(-0.15, -0.34, 0, 'ZXY')
@@ -77,6 +78,8 @@ export class RotationScene {
     new THREE.Matrix4().lookAt(HOME_CAMERA, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)),
   )
   private raf = 0
+  /** Something changed since the last frame; the loop draws only then. */
+  private dirty = true
   /** The ball held by one pointer; it ignores the simulated spin while held. */
   private drag: Drag | null = null
   private pointers = new Set<number>()
@@ -98,7 +101,9 @@ export class RotationScene {
       alpha: true,
       powerPreference: 'low-power',
     })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    // Touch screens draw at up to 1.5× (with MSAA that stays sharp) to spare phone GPUs.
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches === true
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2))
     this.renderer.setClearColor(0x000000, 0)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -219,7 +224,10 @@ export class RotationScene {
 
   private async loadModel(placeholder: THREE.BufferGeometry) {
     try {
-      const { scene } = await new GLTFLoader().loadAsync(MODEL_URL)
+      const data = await takeSteelBall()
+      if (this.disposed) return
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      const { scene } = await loader.parseAsync(data, '')
       const mesh = scene.getObjectByName('SteelBall')
       if (!(mesh instanceof THREE.Mesh) || !(mesh.material instanceof THREE.MeshStandardMaterial))
         throw new Error('Expected the SteelBall mesh with its PBR material')
@@ -425,7 +433,10 @@ export class RotationScene {
       moved = true
     }
     if (moved) this.pushTrail()
-    this.controls.update()
+    const cameraMoved = this.controls.update()
+    // A paused, untouched ball costs nothing: skip frames in which nothing changed.
+    if (!moved && !cameraMoved && !this.dirty) return
+    this.dirty = false
     this.updateTelemetry()
     this.renderer.render(this.scene, this.camera)
   }
@@ -454,7 +465,8 @@ export class RotationScene {
   }
 
   renderOnce() {
-    if (!this.running) this.renderer.render(this.scene, this.camera)
+    if (this.running) this.dirty = true
+    else this.renderer.render(this.scene, this.camera)
   }
 
   dispose() {

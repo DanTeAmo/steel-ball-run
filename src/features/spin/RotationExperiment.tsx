@@ -4,6 +4,7 @@ import { useInView } from '../../hooks/motion'
 import { hasWebGL } from '../../utils/webgl'
 import { MoireRings } from '../../components/graphics/OpArt'
 import type { AxisKey, RotationScene, SceneParams, Telemetry } from './RotationScene'
+import { prefetchSteelBall } from './steelBallAsset'
 
 const DEFAULTS: SceneParams = {
   omega: 2,
@@ -29,6 +30,8 @@ export function RotationExperiment() {
   useEffect(() => {
     if (failed || !host.current) return
     let disposed = false
+    // Fetch the model alongside the Three.js chunk rather than after it.
+    void prefetchSteelBall().catch(() => undefined)
     import('./RotationScene')
       .then(({ RotationScene }) => {
         if (disposed || !host.current) return
