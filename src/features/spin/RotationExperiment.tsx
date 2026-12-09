@@ -12,7 +12,7 @@ const DEFAULTS: SceneParams = {
   paused: false,
   wireframe: false,
   showAxes: true,
-  showTrail: true,
+  showTrail: false,
 }
 
 export function RotationExperiment() {
