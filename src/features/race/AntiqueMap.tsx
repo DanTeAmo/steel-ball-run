@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useNavigate } from 'react-router'
 import config from '../../data/geo/antique-map.json'
 import { getLocation } from '../../data'
+import { stageNodes } from './route'
 import type { RaceStage } from '../../types'
 import { fitGeoref, type ControlPoint } from './georef'
 import { pinchView, zoomAround, type Pinch, type View } from './mapView'
@@ -50,11 +51,8 @@ function bez(p0: P, c1: P, c2: P, p1: P, t: number): P {
 function buildRoute(stages: RaceStage[]) {
   const nodes: { p: P; stageId: string }[] = []
   for (const s of stages) {
-    const ids = s.routeLocationIds
-    ids.forEach((id, i) => {
-      const loc = getLocation(id)
-      if (!loc) return
-      const p = px(loc.coordinates)
+    stageNodes(s).forEach((n, i) => {
+      const p = px(n.p)
       const last = nodes[nodes.length - 1]
       if (last && Math.hypot(last.p[0] - p[0], last.p[1] - p[1]) < 1) return
       // The first point of a stage belongs to the previous stage's end.

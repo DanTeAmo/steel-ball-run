@@ -103,6 +103,11 @@ export interface RaceStage {
   winnerChapter: ChapterNumber | null
   /** Ordered real-world points used to draw this stage on the map (approximate reconstruction). */
   routeLocationIds: string[]
+  /**
+   * Unnamed shaping points ([lng, lat]) inserted after a route location so the line follows the
+   * real course (e.g. round Lake Michigan) instead of a straight chord. Not places, not claims.
+   */
+  routeVia?: { after: string; points: [number, number][] }[]
   summary: GatedText[]
   sourceIds: string[]
 }

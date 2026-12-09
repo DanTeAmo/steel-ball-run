@@ -32,11 +32,22 @@ export function greatCircle(
   return out
 }
 
+/** Ordered [lng, lat] points of a stage: its real places plus any unnamed shaping points. */
+export function stageNodes(stage: RaceStage): { p: [number, number]; id: string | null }[] {
+  const out: { p: [number, number]; id: string | null }[] = []
+  for (const id of stage.routeLocationIds) {
+    const c = getLocation(id)?.coordinates
+    if (!c) continue
+    out.push({ p: c, id })
+    for (const v of stage.routeVia ?? [])
+      if (v.after === id) for (const p of v.points) out.push({ p, id: null })
+  }
+  return out
+}
+
 /** The ordered coordinates of a stage, or null when it has fewer than two mapped points. */
 export function stageLine(stage: RaceStage): [number, number][] | null {
-  const pts = stage.routeLocationIds
-    .map((id) => getLocation(id)?.coordinates)
-    .filter((c): c is [number, number] => c !== undefined)
+  const pts = stageNodes(stage).map((n) => n.p)
   if (pts.length < 2) return null
   const line: [number, number][] = []
   for (let i = 0; i < pts.length - 1; i++) {

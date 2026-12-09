@@ -66,6 +66,16 @@
     "startChapter": 45, "endChapter": 55,
     "winnerId": "gyro-zeppeli", "winnerName": null, "winnerChapter": 55,
     "routeLocationIds": ["chicago", "mackinac-straits", "mackinaw-city"],
+    "routeVia": [
+      {
+        "after": "chicago",
+        "points": [
+          [-87.91, 43.04],
+          [-88.02, 44.51],
+          [-87.06, 45.75]
+        ]
+      }
+    ],
     "summary": [
       { "text": "North through snowbound Wisconsin, with wolves. The final 15 km is a crossing over the ice between Lake Michigan and Lake Huron.", "chapter": 45, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
       { "text": "Gyro Zeppeli wins the stage, with Johnny Joestar second and Pocoloco third. No time is listed.", "chapter": 55, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
@@ -77,7 +87,18 @@
     "from": "Mackinaw City", "to": "Philadelphia", "distance": "about 1,300 km",
     "startChapter": 56, "endChapter": 60,
     "winnerId": "diego-brando", "winnerName": null, "winnerChapter": 60,
-    "routeLocationIds": ["mackinaw-city", "philadelphia"],
+    "routeLocationIds": ["mackinaw-city", "gettysburg", "philadelphia"],
+    "routeVia": [
+      {
+        "after": "mackinaw-city",
+        "points": [
+          [-85.67, 42.96],
+          [-83.54, 41.65],
+          [-81.69, 41.5],
+          [-80.0, 40.44]
+        ]
+      }
+    ],
     "summary": [
       { "text": "The longest stage, around Lake Erie to the Benjamin Franklin Parkway in Philadelphia.", "chapter": 56, "sourceIds": ["jw-race", "ja-wiki-sbr"] },
       { "text": "Diego Brando wins, ahead of Norisuke Higashikata and Pocoloco.", "chapter": 60, "sourceIds": ["jw-race", "ja-wiki-sbr"] }
