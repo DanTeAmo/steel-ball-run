@@ -23,7 +23,7 @@ export default function RacePage() {
   const { stageId: stageSlug } = useParams()
   const [search, setSearch] = useSearchParams()
   const navigate = useNavigate()
-  const { settings, canSee, reveal } = useSpoilers()
+  const { settings, canSee, reveal, setPanelOpen } = useSpoilers()
   const wide = useMediaQuery('(min-width: 1024px)')
 
   const limit = settings.enabled ? settings.maxChapter : TOTAL_CHAPTERS
@@ -82,17 +82,30 @@ export default function RacePage() {
     setSearch(next, { replace: true })
   }
   const visibleStageIds = useMemo(() => new Set(visibleStages.map((s) => s.id)), [visibleStages])
+  // Moments on the stages in view. Those the reader may see follow the "map at chapter" scrubber;
+  // those beyond their progress stay as sealed stars (no title, art or chapter) so a revealed
+  // stage does not look empty.
+  const { stageMoments, sealedMomentIds } = useMemo(() => {
+    const sealed = new Set<string>()
+    const list = moments.filter((m) => {
+      if (!visibleStageIds.has(m.stage.id)) return false
+      if (!canSee(m.event.chapter, `event:${m.event.id}`)) {
+        sealed.add(m.id)
+        return true
+      }
+      // A moment the reader unsealed by hand stays put whatever chapter the scrubber shows.
+      return m.event.chapter <= view || settings.revealed.includes(`event:${m.event.id}`)
+    })
+    return { stageMoments: list, sealedMomentIds: sealed }
+  }, [view, visibleStageIds, canSee, settings.revealed])
   const mapMoments = useMemo(
-    () =>
-      moments.filter(
-        (m) =>
-          m.placement !== 'unmapped' &&
-          m.event.chapter <= view &&
-          visibleStageIds.has(m.stage.id) &&
-          canSee(m.event.chapter, `event:${m.event.id}`),
-      ),
-    [view, visibleStageIds, canSee],
+    () => stageMoments.filter((m) => m.placement !== 'unmapped'),
+    [stageMoments],
   )
+  const revealMoment = (id: string) => {
+    const m = moments.find((x) => x.id === id)
+    if (m) reveal(`event:${m.event.id}`)
+  }
 
   const selectStage = (id: string) => {
     const s = stages.find((x) => x.id === id)
@@ -114,9 +127,9 @@ export default function RacePage() {
   const padding = wide
     ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: 320 }
     : { top: 30, right: 30, bottom: 30, left: 30 }
-  // The 1890 map frames a stage beside the open record; the legend is collapsible, so it is ignored.
+  // The 1890 map frames a stage between the legend (open by default on wide screens) and the record.
   const antiquePadding = wide
-    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: 10 }
+    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: 300 }
     : { top: 10, right: 10, bottom: 10, left: 10 }
 
   const panel = selectedLocation ? (
@@ -268,6 +281,8 @@ export default function RacePage() {
               <AntiqueMap
                 stages={visibleStages}
                 moments={mapMoments}
+                sealedIds={sealedMomentIds}
+                onRevealMoment={revealMoment}
                 selectedStageId={selectedStage?.id ?? null}
                 onSelectStage={selectStage}
                 resetToken={resetToken}
@@ -321,6 +336,17 @@ export default function RacePage() {
                   </li>
                   <li className="flex items-center gap-2">
                     <LegendStar fill="#cba35c" /> Moment on the stage, spot unknown
+                  </li>
+                  {sealedMomentIds.size > 0 && (
+                    <li className="flex items-center gap-2">
+                      <LegendStar fill="#121116" dashed /> Sealed moment, beyond your progress
+                    </li>
+                  )}
+                  <li className="flex items-center gap-2">
+                    <span className="poster grid h-4 min-w-4 place-items-center border-2 border-ivory bg-ink px-0.5 text-[0.7rem] leading-none text-ivory outline outline-1 outline-ink">
+                      2
+                    </span>
+                    Stage number, select to open
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="inline-block size-3.5 rounded-full border-[3px] border-ink bg-ivory" />{' '}
@@ -435,7 +461,11 @@ export default function RacePage() {
           )}
         </div>
 
-        <OffMapMoments moments={moments} viewChapter={view} />
+        <OffMapMoments
+          moments={stageMoments.filter((m) => m.placement === 'unmapped')}
+          sealedIds={sealedMomentIds}
+          onReveal={revealMoment}
+        />
 
         <div className="border-t-[3px] border-ink">
           <RaceTimeline
@@ -446,6 +476,8 @@ export default function RacePage() {
             selectedStageId={selectedStage?.id ?? null}
             onSelectStage={selectStage}
             revealedStageIds={revealedStageIds}
+            protectionOn={settings.enabled}
+            onSetProgress={() => setPanelOpen(true)}
           />
         </div>
 
@@ -457,14 +489,15 @@ export default function RacePage() {
   )
 }
 
-function LegendStar({ fill }: { fill: string }) {
+function LegendStar({ fill, dashed }: { fill: string; dashed?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
       <path
         d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"
         fill={fill}
-        stroke="#121116"
+        stroke={dashed ? '#7a7280' : '#121116'}
         strokeWidth="1.8"
+        strokeDasharray={dashed ? '2.2 1.6' : undefined}
       />
     </svg>
   )

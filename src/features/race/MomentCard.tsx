@@ -47,3 +47,36 @@ export function MomentCard({ moment: m, compact }: { moment: Moment; compact?: b
     </Link>
   )
 }
+
+/**
+ * Card for a moment beyond the reader's progress on a stage they can see. It names only the
+ * stage: no title, picture or chapter, so it does not hint at what or when.
+ */
+export function SealedMomentCard({
+  moment: m,
+  onReveal,
+}: {
+  moment: Moment
+  onReveal: () => void
+}) {
+  return (
+    <div className="border-[3px] border-ink bg-ivory text-ink shadow-[6px_6px_0_#121116]">
+      <div className="sealed px-3 py-2">
+        <p className="poster text-xl leading-none text-ivory">Sealed moment</p>
+      </div>
+      <div className="p-3">
+        <p className="font-mono text-[0.7rem]">{m.stage.title}</p>
+        <p className="mt-1 text-sm leading-snug">
+          A moment on this stage lies beyond your reading progress.
+        </p>
+        <button
+          type="button"
+          onClick={onReveal}
+          className="poster mt-2 text-sm text-crimson underline-offset-2 hover:underline"
+        >
+          Reveal this moment
+        </button>
+      </div>
+    </div>
+  )
+}

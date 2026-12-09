@@ -130,6 +130,7 @@ test('the 1890 map shows moment cards and opens their articles', async ({
   await page.goto('/race')
   const star = page.getByRole('button', { name: /^Gettysburg junkyard|The Gettysburg junkyard/ })
   await expect(star).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
   await star.hover()
   const card = page.getByRole('link', { name: /The Gettysburg junkyard/ })
   await expect(card).toBeVisible()
@@ -151,4 +152,76 @@ test('moments beyond the reading progress stay off the map', async ({ page }) =>
   await expect(page.getByRole('button', { name: /Gettysburg/ })).toHaveCount(0)
   await page.goto('/race/moments/gettysburg-junkyard')
   await expect(page.getByRole('heading', { name: 'Sealed moment' })).toBeVisible()
+})
+
+test('the 1890 map zooms with a two-finger pinch', async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 1440) > 1000, 'touch gesture checked on the phone layout')
+  await progress(page, 95, false)
+  await page.goto('/race')
+  const map = page.getByRole('region', { name: /1890 map of the race route/ })
+  await expect(map).toBeVisible()
+  const sheet = map.locator('[data-sheet]')
+  const scale = async () =>
+    Number((await sheet.getAttribute('style'))?.match(/scale\(([\d.e-]+)\)/)?.[1])
+  const before = await scale()
+
+  const box = (await map.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 })
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', gap: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints:
+        type === 'touchEnd'
+          ? []
+          : [
+              { x: cx - gap, y: cy, id: 0 },
+              { x: cx + gap, y: cy, id: 1 },
+            ],
+    })
+  await touch('touchStart', 30)
+  for (let g = 40; g <= 120; g += 10) await touch('touchMove', g)
+  await touch('touchEnd', 0)
+
+  // Fingers moved from 60 px apart to 240 px: the sheet should be roughly four times larger.
+  await expect.poll(scale).toBeGreaterThan(before * 3)
+})
+
+test('a revealed stage shows sealed stars, a stage badge and a progress prompt', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'tca.spoilers.v1',
+      JSON.stringify({
+        enabled: true,
+        maxChapter: 0,
+        revealed: ['stage:stage-7'],
+        configured: true,
+      }),
+    ),
+  )
+  await page.goto('/race')
+  const map = page.getByRole('region', { name: /1890 map of the race route/ })
+  // The stage's moments are drawn, but sealed: no title anywhere on the page.
+  const sealed = map.getByRole('button', { name: /Sealed moment on stage 7/ }).first()
+  await expect(sealed).toBeVisible()
+  // Late web fonts change the header height and shift the map; wait so clicks land where aimed.
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.getByRole('button', { name: /Gettysburg/ })).toHaveCount(0)
+  await expect(page.getByText('The Gettysburg junkyard')).toHaveCount(0)
+  // With nothing read, the scrubber is replaced by the progress setting.
+  await expect(page.getByRole('button', { name: 'Set my chapter' }).last()).toBeVisible()
+  await expect(page.getByRole('slider')).toHaveCount(0)
+
+  // Revealing one moment from its sealed card turns it into a normal star.
+  await sealed.click()
+  await page.getByRole('button', { name: 'Reveal this moment' }).first().click()
+  await expect(map.getByRole('button', { name: /chapter \d+/ }).first()).toBeVisible()
+
+  // The stage badge on the line opens the stage.
+  await map.getByRole('button', { name: /^Stage 7:/ }).click()
+  await expect(page).toHaveURL(/\/race\/7th-stage$/)
 })

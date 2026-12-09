@@ -22,11 +22,13 @@ sealed, including names, results, abilities, map routes and graph edges.
 
 | The Race | The Dossiers |
 |---|---|
-| ![Race map, 2nd stage](docs/screenshots/1440_race_2nd-stage.webp) | ![Gyro Zeppeli dossier](docs/screenshots/1440_dossiers_gyro-zeppeli.webp) |
+| ![The 1890 race map with the 2nd stage open](docs/screenshots/1440_race_2nd-stage.webp) | ![Gyro Zeppeli dossier](docs/screenshots/1440_dossiers_gyro-zeppeli.webp) |
+| **A key moment** | |
+| ![Moment article: the Gettysburg junkyard](docs/screenshots/1440_race_moments_gettysburg-junkyard.webp) | |
 | **Experiment 01: Golden Ratio** | **Experiment 02: Rotational Dynamics** |
 | ![Golden ratio](docs/screenshots/1440_spin_golden-ratio.webp) | ![Rotation](docs/screenshots/1440_spin_rotational-dynamics.webp) |
 
-<img src="docs/screenshots/390_race_6th-stage.webp" width="260" alt="Race page on a phone" />
+<img src="docs/screenshots/390_race_6th-stage.webp" width="260" alt="The 1890 race map on a phone, 6th stage" />
 
 ## Features
 
@@ -34,7 +36,9 @@ sealed, including names, results, abilities, map routes and graph edges.
 - The default view is a georeferenced 1886 Rand McNally wall map (public domain) with the route drawn as a
   red line from San Diego to the star at Trinity Church. Stars mark key moments: hovering one shows a card
   with a picture and summary, and clicking opens a short article. Moments with no known place sit in an
-  "off the map" rail instead of being placed on the route. Pan, zoom and fly-to-stage work as on a map.
+  "off the map" rail instead of being placed on the route. Numbered badges on the line open each
+  stage. On a stage you can see, moments past your reading progress show as blank, dashed "sealed"
+  stars that you can unseal one at a time; they carry no title, picture or chapter. Pan, zoom and fly-to-stage work as on a map, including two-finger pinch zoom on touch screens.
 - MapLibre GL map. Local Natural Earth base layers always load. An optional OpenFreeMap detail layer
   can be toggled, and the map falls back to the local layers if the tiles are unreachable.
 - Fourteen real places, marked as confirmed or approximate, with their coordinates.

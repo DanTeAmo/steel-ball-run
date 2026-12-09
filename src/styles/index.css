@@ -92,6 +92,43 @@
 }
 
 @layer components {
+  /* "Map at chapter" scrubber: a hard lime handle on a ruled track, so it reads as a control. */
+  .scrubber {
+    appearance: none;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .scrubber::-webkit-slider-runnable-track {
+    height: 6px;
+    background: color-mix(in srgb, var(--color-ivory) 30%, transparent);
+  }
+  .scrubber::-moz-range-track {
+    height: 6px;
+    background: color-mix(in srgb, var(--color-ivory) 30%, transparent);
+  }
+  .scrubber::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 22px;
+    margin-top: -8px;
+    background: var(--color-lime);
+    border: 3px solid var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-purple);
+  }
+  .scrubber::-moz-range-thumb {
+    width: 12px;
+    height: 16px;
+    border-radius: 0;
+    background: var(--color-lime);
+    border: 3px solid var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-purple);
+  }
+  .scrubber:focus-visible {
+    outline: 3px solid var(--color-lime);
+    outline-offset: 4px;
+  }
+
   .prose-archive {
     max-width: 64ch;
     font-size: 1.0625rem;

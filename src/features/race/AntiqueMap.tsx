@@ -4,8 +4,9 @@ import config from '../../data/geo/antique-map.json'
 import { getLocation } from '../../data'
 import type { RaceStage } from '../../types'
 import { fitGeoref, type ControlPoint } from './georef'
+import { pinchView, zoomAround, type Pinch, type View } from './mapView'
 import type { Moment } from './moments'
-import { MomentCard } from './MomentCard'
+import { MomentCard, SealedMomentCard } from './MomentCard'
 import { usePrefersReducedMotion } from '../../hooks/motion'
 import { SpinMark } from '../../components/graphics/Graphics'
 
@@ -18,19 +19,16 @@ const px = (c: [number, number]) => georef.project(c[0], c[1])
 interface Props {
   /** Spoiler-filtered stages, in race order. */
   stages: RaceStage[]
-  /** Spoiler-filtered moments with map coordinates. */
+  /** Moments with map coordinates on the visible stages, sealed ones included. */
   moments: Moment[]
+  /** Moments beyond the reader's progress: drawn as blank stars with no title, art or chapter. */
+  sealedIds: ReadonlySet<string>
+  onRevealMoment: (id: string) => void
   selectedStageId: string | null
   onSelectStage: (id: string) => void
   resetToken: number
   /** Screen space covered by overlaid panels, so the camera frames the route beside them. */
   padding: { top: number; right: number; bottom: number; left: number }
-}
-
-interface View {
-  s: number
-  tx: number
-  ty: number
 }
 
 type P = [number, number]
@@ -103,6 +101,8 @@ function alongSamples(samples: P[], t: number): P {
 export default function AntiqueMap({
   stages,
   moments,
+  sealedIds,
+  onRevealMoment,
   selectedStageId,
   onSelectStage,
   resetToken,
@@ -117,6 +117,11 @@ export default function AntiqueMap({
   const [hover, setHover] = useState<{ ids: string[]; pinned: boolean } | null>(null)
   const anim = useRef(0)
   const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null)
+  // Active touch/mouse pointers on the sheet (client px) and the pinch that two of them started.
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ start: Pinch; v0: View } | null>(null)
+  // When the last pan or pinch ended, so the click that follows it doesn't open a star.
+  const gestureEnd = useRef(-Infinity)
 
   const route = useMemo(() => buildRoute(stages), [stages])
 
@@ -133,6 +138,28 @@ export default function AntiqueMap({
       }),
     [moments, route],
   )
+
+  // One numbered badge per visible stage, on its stretch of line where no star sits. A stage with
+  // no drawn line (the 1st: its goal has no coordinates) gets its badge beside its first place.
+  const badges = useMemo(() => {
+    const out: { stage: RaceStage; p: P; offLine: boolean }[] = []
+    for (const st of stages) {
+      const seg = route.byStage.get(st.id)
+      if (seg && seg.samples.length > 1) {
+        const near = (q: P) =>
+          Math.min(Infinity, ...placed.map(({ p }) => Math.hypot(p[0] - q[0], p[1] - q[1])))
+        const options = [0.5, 0.35, 0.65, 0.25, 0.75].map((t) => alongSamples(seg.samples, t))
+        const p =
+          options.find((q) => near(q) > 140) ??
+          options.reduce((a, b) => (near(b) > near(a) ? b : a))
+        out.push({ stage: st, p, offLine: false })
+      } else {
+        const loc = getLocation(st.routeLocationIds[0]!)
+        if (loc) out.push({ stage: st, p: px(loc.coordinates), offLine: true })
+      }
+    }
+    return out
+  }, [stages, route, placed])
 
   // Fit the whole route (or the map) into the box.
   const fitTo = useCallback(
@@ -256,7 +283,7 @@ export default function AntiqueMap({
       setView((cur) => {
         const v = cur ?? view
         const s = Math.min(1.6, Math.max(minScale, v.s * Math.exp(-e.deltaY * 0.0015)))
-        return clamp({ s, tx: mx - ((mx - v.tx) / v.s) * s, ty: my - ((my - v.ty) / v.s) * s })
+        return clamp(zoomAround(v, mx, my, s))
       })
     }
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -267,8 +294,39 @@ export default function AntiqueMap({
     if (!view) return
     const mx = size.w / 2
     const my = size.h / 2
-    const s = view.s * f
-    animateTo({ s, tx: mx - ((mx - view.tx) / view.s) * s, ty: my - ((my - view.ty) / view.s) * s })
+    animateTo(zoomAround(view, mx, my, view.s * f))
+  }
+
+  // Midpoint (relative to the box) and distance of the first two pointers.
+  const pinchState = (): Pinch | null => {
+    const pts = [...pointers.current.values()]
+    if (pts.length < 2 || !box.current) return null
+    const r = box.current.getBoundingClientRect()
+    const [a, b] = [pts[0]!, pts[1]!]
+    return {
+      x: (a.x + b.x) / 2 - r.left,
+      y: (a.y + b.y) / 2 - r.top,
+      d: Math.hypot(a.x - b.x, a.y - b.y),
+    }
+  }
+  // After a pinch ends with one finger still down, continue as a drag from where it is now.
+  const restartDrag = (v: View) => {
+    const rest = [...pointers.current.values()][0]
+    drag.current = rest ? { x: rest.x, y: rest.y, tx: v.tx, ty: v.ty, moved: true } : null
+  }
+  const releasePointer = (id: number) => {
+    if (!pointers.current.delete(id)) return
+    if (pinch.current && pointers.current.size < 2) {
+      pinch.current = null
+      gestureEnd.current = performance.now()
+      restartDrag(view)
+      return
+    }
+    if (pointers.current.size === 0) {
+      if (drag.current?.moved) gestureEnd.current = performance.now()
+      else if (drag.current) setHover(null)
+      drag.current = null
+    }
   }
 
   // Group stars that would overlap on screen at the current zoom.
@@ -297,10 +355,18 @@ export default function AntiqueMap({
       ? (() => {
           const ax = anchor.p[0] * view.s + view.tx
           const ay = anchor.p[1] * view.s + view.ty
-          const cw = 290
-          const left = ax + 24 + cw > size.w ? ax - 24 - cw : ax + 24
-          const top = Math.min(Math.max(8, ay - 120), size.h - 40)
-          return { left: Math.max(8, left), top, w: cw }
+          const cw = Math.min(290, size.w - 16)
+          // Beside the star when there is room (the gap clears the card's slide-in), otherwise
+          // above or below it, so the card never opens under the pointer that opened it.
+          const gap = 40
+          if (ax + gap + cw <= size.w - 8)
+            return { left: ax + gap, top: Math.min(Math.max(8, ay - 120), size.h - 40), w: cw }
+          if (ax - gap - cw >= 8)
+            return { left: ax - gap - cw, top: Math.min(Math.max(8, ay - 120), size.h - 40), w: cw }
+          const left = Math.min(Math.max(8, ax - cw / 2), size.w - 8 - cw)
+          return ay > size.h / 2
+            ? { left, bottom: size.h - ay + 30, w: cw }
+            : { left, top: ay + 30, w: cw }
         })()
       : null
 
@@ -325,39 +391,77 @@ export default function AntiqueMap({
         e.preventDefault()
       }}
       onPointerDown={(e) => {
-        if (!view || (e.target as HTMLElement).closest('[data-star],[data-card],[data-ctrl]'))
-          return
-        drag.current = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false }
-        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+        if (!view) return
+        const el = e.currentTarget as HTMLElement
+        // A press on a star, card or control stays a tap, but it can still be the first finger
+        // of a pinch, so every pointer is tracked; only the sheet itself starts a pan.
+        const onUi = !!(e.target as HTMLElement).closest(
+          '[data-star],[data-stage],[data-card],[data-ctrl]',
+        )
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        if (pointers.current.size === 2) {
+          const start = pinchState()
+          if (start) {
+            cancelAnimationFrame(anim.current)
+            pinch.current = { start, v0: view }
+            drag.current = null
+            setHover(null)
+            for (const id of pointers.current.keys()) {
+              try {
+                el.setPointerCapture(id)
+              } catch {
+                // The pointer may already be gone; the gesture still works without capture.
+              }
+            }
+          }
+        } else if (pointers.current.size === 1 && !onUi) {
+          cancelAnimationFrame(anim.current)
+          drag.current = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false }
+          el.setPointerCapture(e.pointerId)
+        }
+      }}
+      onClickCapture={(e) => {
+        if (performance.now() - gestureEnd.current < 350) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
       }}
       onPointerMove={(e) => {
+        if (!view || !pointers.current.has(e.pointerId)) return
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        const p = pinch.current
+        if (p) {
+          const now = pinchState()
+          if (!now) return
+          const v = pinchView(p.v0, p.start, now)
+          const s = Math.min(1.6, Math.max(minScale, v.s))
+          setView(clamp(s === v.s ? v : zoomAround(v, now.x, now.y, s)))
+          return
+        }
         const d = drag.current
-        if (!d || !view) return
+        if (!d) return
         const dx = e.clientX - d.x
         const dy = e.clientY - d.y
         if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true
         setView(clamp({ ...view, tx: d.tx + dx, ty: d.ty + dy }))
       }}
-      onPointerUp={() => {
-        if (drag.current && !drag.current.moved) setHover(null)
-        drag.current = null
-      }}
+      onPointerUp={(e) => releasePointer(e.pointerId)}
+      onPointerCancel={(e) => releasePointer(e.pointerId)}
       onDoubleClick={(e) => {
-        if (!view || (e.target as HTMLElement).closest('[data-star],[data-card],[data-ctrl]'))
+        if (
+          !view ||
+          (e.target as HTMLElement).closest('[data-star],[data-stage],[data-card],[data-ctrl]')
+        )
           return
         const r = box.current!.getBoundingClientRect()
         const mx = e.clientX - r.left
         const my = e.clientY - r.top
-        const s = view.s * 1.8
-        animateTo({
-          s,
-          tx: mx - ((mx - view.tx) / view.s) * s,
-          ty: my - ((my - view.ty) / view.s) * s,
-        })
+        animateTo(zoomAround(view, mx, my, view.s * 1.8))
       }}
     >
       {view && (
         <div
+          data-sheet
           className="absolute top-0 left-0 origin-top-left"
           style={{
             width: W,
@@ -431,13 +535,53 @@ export default function AntiqueMap({
               />
             </svg>
           )}
+          {badges.map(({ stage: st, p, offLine }) => {
+            const sel = st.id === selectedStageId
+            return (
+              <button
+                key={st.id}
+                type="button"
+                data-stage
+                aria-label={`Stage ${st.number}: ${st.from} to ${st.to}`}
+                aria-pressed={sel}
+                onClick={() => onSelectStage(st.id)}
+                className={`poster absolute grid h-7 min-w-7 place-items-center border-[3px] px-1 text-lg leading-none shadow-[3px_3px_0_#121116] transition-colors ${
+                  sel
+                    ? 'border-ink bg-lime text-ink'
+                    : 'border-ivory bg-ink text-ivory hover:bg-crimson'
+                }`}
+                style={{
+                  left: p[0],
+                  top: p[1],
+                  // Off-line badges sit just above the start ring, in screen pixels.
+                  transform: `translate(-50%,-50%) scale(${1 / view.s})${offLine ? ' translate(0, -30px)' : ''}`,
+                  zIndex: sel ? 4 : 1,
+                }}
+              >
+                {st.number}
+              </button>
+            )
+          })}
           {groups.map((g) => {
             const ids = g.items.map((i) => i.m.id)
             const active = hover && ids.some((id) => hover.ids.includes(id))
+            const open = g.items.filter((i) => !sealedIds.has(i.m.id))
+            const sealedCount = g.items.length - open.length
+            const allSealed = open.length === 0
+            const sealedText = `${sealedCount} sealed ${sealedCount === 1 ? 'moment' : 'moments'} on stage ${g.items[0]!.m.stage.number}`
             const label =
               g.items.length === 1
-                ? `${g.items[0]!.m.event.title}, chapter ${g.items[0]!.m.event.chapter}`
-                : `${g.items.length} moments: ${g.items.map((i) => i.m.event.title).join('; ')}`
+                ? allSealed
+                  ? `Sealed moment on stage ${g.items[0]!.m.stage.number}`
+                  : `${open[0]!.m.event.title}, chapter ${open[0]!.m.event.chapter}`
+                : [
+                    open.length
+                      ? `${open.length} moments: ${open.map((i) => i.m.event.title).join('; ')}`
+                      : '',
+                    sealedCount ? sealedText : '',
+                  ]
+                    .filter(Boolean)
+                    .join('. ')
             return (
               <button
                 key={ids.join('|')}
@@ -459,7 +603,7 @@ export default function AntiqueMap({
                 }
                 onFocus={() => setHover({ ids, pinned: false })}
                 onClick={() => {
-                  if (g.items.length === 1 && hover?.ids.join() === ids.join()) {
+                  if (g.items.length === 1 && !allSealed && hover?.ids.join() === ids.join()) {
                     navigate(`/race/moments/${g.items[0]!.m.slug}`)
                   } else setHover({ ids, pinned: true })
                 }}
@@ -469,22 +613,34 @@ export default function AntiqueMap({
                   className={`size-8 drop-shadow-[2px_2px_0_#121116] transition-transform duration-200 ${active ? 'scale-150' : ''}`}
                   aria-hidden="true"
                 >
-                  <path
-                    d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"
-                    fill={
-                      active
-                        ? '#d5f542'
-                        : g.items[0]!.m.placement === 'stage'
-                          ? '#cba35c'
-                          : '#c92c48'
-                    }
-                    stroke="#121116"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                  />
+                  {allSealed ? (
+                    // Sealed: an ink star with a dashed ivory edge, like the redaction tape.
+                    <path
+                      d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"
+                      fill={active ? '#d5f542' : '#121116'}
+                      stroke="#f2ece0"
+                      strokeWidth="1.6"
+                      strokeDasharray="2.2 1.6"
+                      strokeLinejoin="round"
+                    />
+                  ) : (
+                    <path
+                      d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"
+                      fill={
+                        active
+                          ? '#d5f542'
+                          : open[0]!.m.placement === 'stage'
+                            ? '#cba35c'
+                            : '#c92c48'
+                      }
+                      stroke="#121116"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  )}
                 </svg>
                 {g.items.length > 1 && (
-                  <span className="poster absolute -top-2 -right-3 min-w-6 border-2 border-ink bg-ivory px-1 text-center text-sm leading-5">
+                  <span className="absolute -top-2 -right-3 grid size-6 place-items-center rounded-full border-2 border-ink bg-crimson font-mono text-xs font-semibold text-ivory">
                     {g.items.length}
                   </span>
                 )}
@@ -499,20 +655,35 @@ export default function AntiqueMap({
         <div
           data-card
           className="panel-in absolute z-20 space-y-2"
-          style={{ left: card.left, top: card.top, width: card.w }}
+          style={{ left: card.left, top: card.top, bottom: card.bottom, width: card.w }}
           onPointerEnter={() => setHover((h) => (h ? { ...h, pinned: true } : h))}
-          onPointerLeave={() => setHover(null)}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
         >
           {hovered.length === 1 ? (
-            <MomentCard moment={hovered[0]!.m} />
+            sealedIds.has(hovered[0]!.m.id) ? (
+              <SealedMomentCard
+                moment={hovered[0]!.m}
+                onReveal={() => onRevealMoment(hovered[0]!.m.id)}
+              />
+            ) : (
+              <MomentCard moment={hovered[0]!.m} />
+            )
           ) : (
             <div className="max-h-[22rem] space-y-2 overflow-y-auto pr-1">
-              {hovered.map((h) => (
-                <MomentCard key={h.m.id} moment={h.m} compact />
-              ))}
+              {hovered.map((h) =>
+                sealedIds.has(h.m.id) ? (
+                  <SealedMomentCard
+                    key={h.m.id}
+                    moment={h.m}
+                    onReveal={() => onRevealMoment(h.m.id)}
+                  />
+                ) : (
+                  <MomentCard key={h.m.id} moment={h.m} compact />
+                ),
+              )}
             </div>
           )}
-          {hovered.some((h) => h.m.placement === 'stage') && (
+          {hovered.some((h) => h.m.placement === 'stage' && !sealedIds.has(h.m.id)) && (
             <p className="catalog bg-ink px-2 py-1 text-ivory">
               Position along the stage is illustrative.
             </p>

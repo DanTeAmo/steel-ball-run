@@ -13,6 +13,10 @@ interface Props {
   selectedStageId: string | null
   onSelectStage: (id: string) => void
   revealedStageIds: Set<string>
+  /** Spoiler protection is on, so the scrubber stops at the reader's progress. */
+  protectionOn: boolean
+  /** Opens the reading-progress settings. */
+  onSetProgress: () => void
 }
 
 const X = (ch: number) => ((ch - 1) / (TOTAL_CHAPTERS - 1)) * 100
@@ -26,17 +30,38 @@ export function RaceTimeline({
   selectedStageId,
   onSelectStage,
   revealedStageIds,
+  protectionOn,
+  onSetProgress,
 }: Props) {
   const id = useId()
+  const nothingRead = limit < 1
   return (
     <div className="on-coal bg-ink px-4 pt-3 pb-3 text-ivory sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <label htmlFor={id} className="label">
+        <label htmlFor={nothingRead ? undefined : id} className="label">
           Map at chapter
         </label>
         <p className="catalog text-ivory/70">
-          showing ch. 1–{viewChapter}
-          {limit < TOTAL_CHAPTERS && ` · sealed beyond ch. ${limit}`}
+          {nothingRead ? (
+            'nothing read yet: the map shows only stages you reveal'
+          ) : (
+            <>
+              showing ch. {viewChapter === 1 ? '1' : `1–${viewChapter}`}
+              {limit < TOTAL_CHAPTERS && ` · sealed beyond ch. ${limit}`}
+            </>
+          )}
+          {protectionOn && !nothingRead && (
+            <>
+              {' · '}
+              <button
+                type="button"
+                onClick={onSetProgress}
+                className="underline underline-offset-2 hover:text-lime"
+              >
+                change
+              </button>
+            </>
+          )}
         </p>
       </div>
 
@@ -95,18 +120,33 @@ export function RaceTimeline({
         </div>
       </div>
 
-      <input
-        id={id}
-        type="range"
-        min={1}
-        max={Math.max(1, limit)}
-        value={Math.max(1, Math.min(viewChapter, limit))}
-        disabled={limit < 1}
-        onChange={(e) => onViewChapter(Number(e.target.value))}
-        className="mt-4 w-full"
-        style={{ width: `${Math.max(4, X(Math.max(1, limit)) + 1.2)}%` }}
-        aria-valuetext={`Chapter ${viewChapter}`}
-      />
+      {nothingRead ? (
+        // With nothing read there is nothing to replay: offer the setting instead of a dead slider.
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button
+            type="button"
+            onClick={onSetProgress}
+            className="poster border-[3px] border-lime bg-lime px-3 py-1 text-base text-ink shadow-[3px_3px_0_#7829e8] hover:bg-ivory"
+          >
+            Set my chapter
+          </button>
+          <span className="text-sm text-ivory/70">
+            Tell the archive how far you have read and the map replays the race up to there.
+          </span>
+        </div>
+      ) : (
+        <input
+          id={id}
+          type="range"
+          min={1}
+          max={Math.max(1, limit)}
+          value={Math.max(1, Math.min(viewChapter, limit))}
+          onChange={(e) => onViewChapter(Number(e.target.value))}
+          className="scrubber mt-4 w-full"
+          style={{ width: `${Math.max(6, X(Math.max(1, limit)) + 1.2)}%` }}
+          aria-valuetext={`Chapter ${viewChapter}`}
+        />
+      )}
     </div>
   )
 }
