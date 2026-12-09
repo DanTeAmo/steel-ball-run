@@ -1,0 +1,17 @@
+import { chromium } from '@playwright/test'
+const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1440,height:900}})
+await ctx.addInitScript(`localStorage.setItem('tca.spoilers.v1',JSON.stringify({enabled:false,maxChapter:95,revealed:[],configured:true}))`)
+const p=await ctx.newPage(); p.setDefaultTimeout(5000); const errs=[]; p.on('pageerror',e=>errs.push(e.message))
+const B='http://localhost:4173'; const out={}
+await p.goto(B+'/spin/rotational-dynamics',{waitUntil:'networkidle'})
+await p.getByRole('button',{name:'Pause'}).dblclick(); out.pauseDbl=await p.getByRole('button',{name:/^(Pause|Resume)$/}).innerText()
+await p.getByRole('button',{name:/^(Pause|Resume)$/}).click({clickCount:3}); out.pauseTriple=await p.getByRole('button',{name:/^(Pause|Resume)$/}).innerText()
+await p.getByRole('button',{name:'Reset'}).dblclick(); out.afterResetDbl=await p.getByRole('button',{name:/^(Pause|Resume)$/}).innerText()
+await p.goto(B+'/spin/golden-ratio',{waitUntil:'networkidle'})
+await p.getByRole('button',{name:'Animate construction'}).dblclick(); await p.waitForTimeout(300); out.goldenAnimDbl=(await p.locator('main button').allInnerTexts()).filter(t=>/Pause|Resume|Animate/i.test(t))
+await p.goto(B+'/race',{waitUntil:'networkidle'})
+await p.getByRole('link',{name:/Cañon City to Kansas City/}).first().dblclick(); await p.waitForTimeout(500); out.stageDblUrl=p.url(); out.historyLen=await p.evaluate(()=>history.length)
+await p.getByRole('button',{name:/Close stage record/}).dblclick().catch(e=>out.closeDbl='second click: '+String(e).slice(0,60)); await p.waitForTimeout(300); out.afterCloseUrl=p.url()
+await p.goto(B+'/dossiers',{waitUntil:'networkidle'})
+await p.getByRole('button',{name:/Spoilers/}).first().dblclick(); await p.waitForTimeout(300); out.dialogsOpen=await p.locator('dialog[open]').count()
+console.log(JSON.stringify(out,null,1),'\nerrors:',errs); await b.close()
