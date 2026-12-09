@@ -15,6 +15,7 @@ import { hasWebGL } from '../utils/webgl'
 import { pad2 } from '../utils/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { usePersistedState } from '../hooks/usePersistedState'
 
 const RaceMap = lazy(() => import('../features/race/RaceMap'))
 const AntiqueMap = lazy(() => import('../features/race/AntiqueMap'))
@@ -32,8 +33,19 @@ export default function RacePage() {
   const view = scrub && scrub.limit === limit ? Math.min(scrub.value, limit) : limit
   const setViewChapter = (value: number) => setScrub({ limit, value })
 
-  const [layers, setLayers] = useState<MapLayers>({ modern: true, rivers: true, neighbours: true })
-  const [onlySelected, setOnlySelected] = useState(false)
+  // Legend settings live here, not in the legend, so hiding it never resets what the map shows.
+  const [layers, setLayers] = usePersistedState<MapLayers>('sbr:race:layers', {
+    modern: true,
+    rivers: true,
+    neighbours: true,
+  })
+  const [onlySelected, setOnlySelected] = usePersistedState('sbr:race:only-selected', false)
+  const [legendHidden, setLegendHidden] = usePersistedState('sbr:race:legend-hidden', false)
+  // null = follow the screen size (open on wide screens); set once the reader toggles the panel.
+  const [legendOpenPref, setLegendOpenPref] = usePersistedState<boolean | null>(
+    'sbr:race:legend-open',
+    null,
+  )
   const [resetToken, setResetToken] = useState(0)
   const [modernStatus, setModernStatus] = useState<'loading' | 'ok' | 'failed'>('loading')
   const [webgl] = useState(() => hasWebGL())
@@ -124,12 +136,13 @@ export default function RacePage() {
 
   const journey = journeyProgress(limit)
   const panelOpen = !!(selectedStage || selectedLocation)
+  const legendOpen = legendOpenPref ?? wide
   const padding = wide
-    ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: 320 }
+    ? { top: 40, right: panelOpen ? 460 : 60, bottom: 40, left: legendHidden ? 60 : 320 }
     : { top: 30, right: 30, bottom: 30, left: 30 }
   // The 1890 map frames a stage between the legend (open by default on wide screens) and the record.
   const antiquePadding = wide
-    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: 300 }
+    ? { top: 10, right: panelOpen ? 440 : 10, bottom: 10, left: legendHidden ? 10 : 300 }
     : { top: 10, right: 10, bottom: 10, left: 10 }
 
   const panel = selectedLocation ? (
@@ -321,113 +334,144 @@ export default function RacePage() {
           )}
 
           {/* Legend and layers */}
-          <details
-            className="group absolute top-3 left-3 z-10 max-w-[17rem] border-[3px] border-ink bg-ivory text-sm shadow-[6px_6px_0_#121116]"
-            open={wide}
-          >
-            <summary className="poster cursor-pointer list-none bg-ink px-3 py-2 text-xl text-lime">
-              Legend &amp; layers
-            </summary>
-            <div className="space-y-3 px-3 pt-3 pb-3">
-              {mapView === '1890' ? (
-                <ul className="space-y-1.5">
-                  <li className="flex items-center gap-2">
-                    <LegendStar fill="#c92c48" /> Moment at a known place
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <LegendStar fill="#cba35c" /> Moment on the stage, spot unknown
-                  </li>
-                  {sealedMomentIds.size > 0 && (
-                    <li className="flex items-center gap-2">
-                      <LegendStar fill="#121116" dashed /> Sealed moment, beyond your progress
-                    </li>
-                  )}
-                  <li className="flex items-center gap-2">
-                    <span className="poster grid h-4 min-w-4 place-items-center border-2 border-ivory bg-ink px-0.5 text-[0.7rem] leading-none text-ivory outline outline-1 outline-ink">
-                      2
-                    </span>
-                    Stage number, select to open
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="inline-block size-3.5 rounded-full border-[3px] border-ink bg-ivory" />{' '}
-                    Start, San Diego
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <LegendStar fill="#121116" /> Finish, Trinity Church
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <svg width="24" height="6" aria-hidden="true">
-                      <path d="M0 3h24" stroke="#a51d1d" strokeWidth="4" />
-                    </svg>
-                    Approximate route reconstruction
-                  </li>
-                </ul>
-              ) : (
-                <ul className="space-y-1.5">
-                  <li className="flex items-center gap-2">
-                    <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ink" />{' '}
-                    Confirmed real-world place
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ivory" />{' '}
-                    Approximate place
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <svg width="24" height="6" aria-hidden="true">
-                      <path d="M0 3h24" stroke="#121116" strokeWidth="2.5" strokeDasharray="4 3" />
-                    </svg>
-                    Approximate route reconstruction
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <svg width="24" height="6" aria-hidden="true">
-                      <path d="M0 3h24" stroke="#d5f542" strokeWidth="6" />
-                      <path d="M0 3h24" stroke="#c92c48" strokeWidth="3" />
-                    </svg>
-                    Selected stage
-                  </li>
-                </ul>
-              )}
-              {webgl && mapView === 'modern' && (
-                <fieldset className="space-y-1 border-t border-coal/20 pt-2">
-                  <legend className="label">Layers</legend>
-                  <LayerToggle
-                    label="Modern detail (OpenFreeMap)"
-                    checked={layers.modern}
-                    onChange={(v) => setLayers((l) => ({ ...l, modern: v }))}
-                  />
-                  <LayerToggle
-                    label="Rivers"
-                    checked={layers.rivers}
-                    onChange={(v) => setLayers((l) => ({ ...l, rivers: v }))}
-                  />
-                  <LayerToggle
-                    label="Canada and Mexico"
-                    checked={layers.neighbours}
-                    onChange={(v) => setLayers((l) => ({ ...l, neighbours: v }))}
-                  />
-                  {layers.modern && modernStatus === 'failed' && (
-                    <p className="text-xs text-blood">
-                      Modern detail tiles are unreachable; showing the local base map.
-                    </p>
-                  )}
-                </fieldset>
-              )}
-              <LayerToggle
-                label="Selected stage only"
-                checked={onlySelected}
-                onChange={setOnlySelected}
-              />
-              {(webgl || mapView === '1890') && (
+          {legendHidden ? (
+            <button
+              type="button"
+              className="poster absolute top-3 left-3 z-10 border-[3px] border-ink bg-ivory px-3 py-1.5 text-base shadow-[4px_4px_0_#121116] hover:bg-lime"
+              onClick={() => setLegendHidden(false)}
+            >
+              Show legend
+            </button>
+          ) : (
+            <details
+              className="group absolute top-3 left-3 z-10 max-w-[17rem] border-[3px] border-ink bg-ivory text-sm shadow-[6px_6px_0_#121116]"
+              open={legendOpen}
+              onToggle={(e) => {
+                const o = e.currentTarget.open
+                if (o !== legendOpen) setLegendOpenPref(o)
+              }}
+            >
+              <summary className="poster flex cursor-pointer list-none items-center justify-between gap-2 bg-ink px-3 py-2 text-xl text-lime">
+                <span>Legend &amp; layers</span>
                 <button
                   type="button"
-                  className="btn !min-h-8 w-full justify-center !py-1 !text-sm"
-                  onClick={() => setResetToken((t) => t + 1)}
+                  className="border-2 border-lime px-1.5 py-0.5 font-sans text-xs leading-none tracking-normal normal-case hover:bg-lime hover:text-ink"
+                  aria-label="Hide legend"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setLegendHidden(true)
+                  }}
                 >
-                  Reset map view
+                  Hide
                 </button>
-              )}
-            </div>
-          </details>
+              </summary>
+              <div className="space-y-3 px-3 pt-3 pb-3">
+                {mapView === '1890' ? (
+                  <ul className="space-y-1.5">
+                    <li className="flex items-center gap-2">
+                      <LegendStar fill="#c92c48" /> Moment at a known place
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <LegendStar fill="#cba35c" /> Moment on the stage, spot unknown
+                    </li>
+                    {sealedMomentIds.size > 0 && (
+                      <li className="flex items-center gap-2">
+                        <LegendStar fill="#121116" dashed /> Sealed moment, beyond your progress
+                      </li>
+                    )}
+                    <li className="flex items-center gap-2">
+                      <span className="poster grid h-4 min-w-4 place-items-center border-2 border-ivory bg-ink px-0.5 text-[0.7rem] leading-none text-ivory outline outline-1 outline-ink">
+                        2
+                      </span>
+                      Stage number, select to open
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="inline-block size-3.5 rounded-full border-[3px] border-ink bg-ivory" />{' '}
+                      Start, San Diego
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <LegendStar fill="#121116" /> Finish, Trinity Church
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <svg width="24" height="6" aria-hidden="true">
+                        <path d="M0 3h24" stroke="#a51d1d" strokeWidth="4" />
+                      </svg>
+                      Approximate route reconstruction
+                    </li>
+                  </ul>
+                ) : (
+                  <ul className="space-y-1.5">
+                    <li className="flex items-center gap-2">
+                      <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ink" />{' '}
+                      Confirmed real-world place
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="inline-block size-2.5 rotate-45 border-2 border-ink bg-ivory" />{' '}
+                      Approximate place
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <svg width="24" height="6" aria-hidden="true">
+                        <path
+                          d="M0 3h24"
+                          stroke="#121116"
+                          strokeWidth="2.5"
+                          strokeDasharray="4 3"
+                        />
+                      </svg>
+                      Approximate route reconstruction
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <svg width="24" height="6" aria-hidden="true">
+                        <path d="M0 3h24" stroke="#d5f542" strokeWidth="6" />
+                        <path d="M0 3h24" stroke="#c92c48" strokeWidth="3" />
+                      </svg>
+                      Selected stage
+                    </li>
+                  </ul>
+                )}
+                {webgl && mapView === 'modern' && (
+                  <fieldset className="space-y-1 border-t border-coal/20 pt-2">
+                    <legend className="label">Layers</legend>
+                    <LayerToggle
+                      label="Modern detail (OpenFreeMap)"
+                      checked={layers.modern}
+                      onChange={(v) => setLayers((l) => ({ ...l, modern: v }))}
+                    />
+                    <LayerToggle
+                      label="Rivers"
+                      checked={layers.rivers}
+                      onChange={(v) => setLayers((l) => ({ ...l, rivers: v }))}
+                    />
+                    <LayerToggle
+                      label="Canada and Mexico"
+                      checked={layers.neighbours}
+                      onChange={(v) => setLayers((l) => ({ ...l, neighbours: v }))}
+                    />
+                    {layers.modern && modernStatus === 'failed' && (
+                      <p className="text-xs text-blood">
+                        Modern detail tiles are unreachable; showing the local base map.
+                      </p>
+                    )}
+                  </fieldset>
+                )}
+                <LayerToggle
+                  label="Selected stage only"
+                  checked={onlySelected}
+                  onChange={setOnlySelected}
+                />
+                {(webgl || mapView === '1890') && (
+                  <button
+                    type="button"
+                    className="btn !min-h-8 w-full justify-center !py-1 !text-sm"
+                    onClick={() => setResetToken((t) => t + 1)}
+                  >
+                    Reset map view
+                  </button>
+                )}
+              </div>
+            </details>
+          )}
 
           {/* Map style switch */}
           <div
