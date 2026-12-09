@@ -25,6 +25,10 @@ async function swipeUp(cdp: CDPSession, x: number, y: number, dy: number) {
       type: 'touchMove',
       touchPoints: [{ x, y: y - (dy * i) / 12, id: 1 }],
     })
+  // The moves above arrive at once, a speed no finger reaches: lifting right away would leave
+  // Chromium a fling that eats the next tap (as "stop scrolling") even after the page has
+  // stopped. Holding the finger still first ends the swipe without a fling.
+  await new Promise((r) => setTimeout(r, 300))
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
