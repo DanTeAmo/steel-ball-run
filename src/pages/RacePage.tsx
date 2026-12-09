@@ -355,7 +355,7 @@ export default function RacePage() {
                 <span>Legend &amp; layers</span>
                 <button
                   type="button"
-                  className="border-2 border-lime px-1.5 py-0.5 font-sans text-xs leading-none tracking-normal normal-case hover:bg-lime hover:text-ink"
+                  className="grid size-7 shrink-0 place-items-center border-2 border-lime text-lime hover:bg-lime hover:text-ink"
                   aria-label="Hide legend"
                   onClick={(e) => {
                     e.preventDefault()
@@ -363,7 +363,14 @@ export default function RacePage() {
                     setLegendHidden(true)
                   }}
                 >
-                  Hide
+                  <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+                    <path
+                      d="M2 2l8 8M10 2l-8 8"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                  </svg>
                 </button>
               </summary>
               <div className="space-y-3 px-3 pt-3 pb-3">

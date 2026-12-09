@@ -8,6 +8,7 @@ import { pinchView, zoomAround, type Pinch, type View } from './mapView'
 import type { Moment } from './moments'
 import { MomentCard, SealedMomentCard } from './MomentCard'
 import { usePrefersReducedMotion } from '../../hooks/motion'
+import { usePersistedState } from '../../hooks/usePersistedState'
 import { SpinMark } from '../../components/graphics/Graphics'
 
 const W = config.image.width
@@ -111,6 +112,10 @@ export default function AntiqueMap({
   const box = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const reduced = usePrefersReducedMotion()
+  const [cartoucheHidden, setCartoucheHidden] = usePersistedState(
+    'sbr:race:cartouche-hidden',
+    false,
+  )
   const [size, setSize] = useState({ w: 1000, h: 640, measured: false })
   // Null until the reader moves the map; until then the view is derived from the box size.
   const [userView, setView] = useState<View | null>(null)
@@ -730,17 +735,29 @@ export default function AntiqueMap({
       </div>
 
       {/* Original cartouche (the archive's own mark, not the series logo). */}
-      <div
-        data-ctrl
-        className="pointer-events-none absolute right-3 bottom-3 z-10 hidden w-56 -rotate-2 border-[3px] border-ink bg-ivory/95 p-3 text-center shadow-[6px_6px_0_#121116] md:block"
-      >
-        <SpinMark size={34} className="mx-auto text-crimson" />
-        <p className="poster mt-1 text-2xl leading-none">Steel Ball Run</p>
-        <p className="editorial text-sm">Route of the race, 1890</p>
-        <p className="catalog mt-2 text-[0.6rem] leading-tight">
-          Base map: {config.image.credit}. Route: approximate reconstruction.
-        </p>
-      </div>
+      {!cartoucheHidden && (
+        <div
+          data-ctrl
+          className="pointer-events-none absolute right-3 bottom-3 z-10 hidden w-56 -rotate-2 border-[3px] border-ink bg-ivory/95 p-3 text-center shadow-[6px_6px_0_#121116] md:block"
+        >
+          <button
+            type="button"
+            aria-label="Hide this note"
+            onClick={() => setCartoucheHidden(true)}
+            className="pointer-events-auto absolute top-1 right-1 grid size-6 place-items-center border-2 border-ink bg-ivory text-ink hover:bg-lime"
+          >
+            <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="2" fill="none" />
+            </svg>
+          </button>
+          <SpinMark size={34} className="mx-auto text-crimson" />
+          <p className="poster mt-1 text-2xl leading-none">Steel Ball Run</p>
+          <p className="editorial text-sm">Route of the race, 1890</p>
+          <p className="catalog mt-2 text-[0.6rem] leading-tight">
+            Base map: {config.image.credit}. Route: approximate reconstruction.
+          </p>
+        </div>
+      )}
     </div>
   )
 }
